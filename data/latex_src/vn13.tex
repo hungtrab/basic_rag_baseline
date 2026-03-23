@@ -1,0 +1,124 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{parskip}
+\usepackage{booktabs}
+\begin{document}
+
+\title{Báo cáo Đánh giá Lỗ hổng Bảo mật\\Hệ thống XYZ Platform -- Kiểm toán Bảo mật Định kỳ Q3/2025}
+\author{Đội Bảo mật Tấn công (Red Team) \& Đội Phân tích Lỗ hổng\\Trung tâm An ninh Mạng -- CyberShield Vietnam}
+\date{Tháng 9 năm 2025 -- Phiên bản 1.2}
+\maketitle
+
+\begin{center}
+\textbf{[BẢO MẬT -- CHỈ ĐỌC NỘI BỘ]}\\
+\textit{Tài liệu thuộc cấp độ BẢO MẬT. Chỉ được phép tiếp cận bởi: Ban Giám đốc, Trưởng nhóm Bảo mật, CTO và đại diện khách hàng XYZ Corp đã ký NDA. Báo cáo này chứa thông tin về các lỗ hổng bảo mật chưa được vá -- tuyệt đối không phát tán ra ngoài.}
+\end{center}
+
+\tableofcontents
+\newpage
+
+\section{Tóm tắt Rủi ro Điều hành}
+
+Theo hợp đồng kiểm toán bảo mật số KT-2025-089 ký ngày 15/7/2025 giữa CyberShield Vietnam và XYZ Corp, đội Red Team của CyberShield đã thực hiện kiểm tra bảo mật toàn diện (Comprehensive Security Assessment) đối với hệ thống XYZ Platform -- nền tảng thương mại điện tử B2B của XYZ Corp phục vụ khoảng 45.000 doanh nghiệp khách hàng tại Việt Nam.
+
+Kiểm tra được thực hiện trong giai đoạn 01/08/2025 -- 29/08/2025 theo phương pháp kiểm tra hộp đen có hướng dẫn (Gray Box Testing). Đội Red Team bao gồm 5 chuyên gia bảo mật cấp cao, trong đó 3 người có chứng chỉ OSCP (Offensive Security Certified Professional) và 2 người có chứng chỉ CISSP.
+
+\textbf{Kết quả tổng quan:} Trong quá trình kiểm tra, đội Red Team đã phát hiện tổng cộng \textbf{47 lỗ hổng bảo mật}, trong đó:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrr}
+\toprule
+\textbf{Mức độ nghiêm trọng} & \textbf{Số lượng} & \textbf{Tỷ lệ} \\
+\midrule
+Nghiêm trọng (Critical) & 3 & 6,4\% \\
+Cao (High) & 9 & 19,1\% \\
+Trung bình (Medium) & 18 & 38,3\% \\
+Thấp (Low) & 12 & 25,5\% \\
+Thông tin (Informational) & 5 & 10,6\% \\
+\midrule
+\textbf{Tổng} & \textbf{47} & \textbf{100\%} \\
+\bottomrule
+\end{tabular}
+\caption{Tổng quan phân loại lỗ hổng bảo mật phát hiện}
+\end{table}
+
+\textbf{Đánh giá rủi ro tổng thể: CAO.} Với 3 lỗ hổng Critical và 9 lỗ hổng High chưa được vá, XYZ Platform hiện đang có nguy cơ bị tấn công và rò rỉ dữ liệu khách hàng với khả năng xảy ra cao. CyberShield khuyến nghị XYZ Corp dừng triển khai các tính năng mới và tập trung toàn bộ nguồn lực kỹ thuật vào việc vá các lỗ hổng Critical và High trong vòng 30 ngày.
+
+\section{Các Lỗ hổng Phát hiện}
+
+\subsection{Lỗ hổng Nghiêm trọng (Critical)}
+
+\textbf{XYZ-VULN-2025-001: SQL Injection trong API tra cứu đơn hàng}
+
+\textit{ID:} XYZ-VULN-2025-001\\
+\textit{Mức độ:} Critical (CVSS Score: 9,8/10)\\
+\textit{Hệ thống ảnh hưởng:} API endpoint \texttt{/api/v2/orders/search}\\
+\textit{Mô tả:} Tham số \texttt{order\_id} trong API tra cứu đơn hàng không được xử lý và làm sạch (sanitize) đúng cách trước khi đưa vào câu lệnh SQL. Kẻ tấn công có thể khai thác lỗ hổng này để thực hiện SQL Injection, trích xuất toàn bộ cơ sở dữ liệu khách hàng, bao gồm thông tin cá nhân, lịch sử giao dịch và mã băm mật khẩu.
+
+\textit{Bằng chứng (Proof of Concept):} Đội Red Team đã thực hiện thành công truy vấn \texttt{UNION SELECT} và truy xuất được bảng \texttt{xyz\_users} chứa 45.123 bản ghi khách hàng, bao gồm email, số điện thoại và mã băm bcrypt của mật khẩu. (Đội Red Team đã xóa ngay dữ liệu truy xuất được và không lưu giữ theo quy định đạo đức kiểm toán.)
+
+\textit{Khuyến nghị vá lỗi:} Sử dụng Prepared Statements và Parameterized Queries cho tất cả các câu lệnh SQL. Thực hiện whitelist validation cho tham số \texttt{order\_id}. Triển khai WAF (Web Application Firewall) với luật chống SQL Injection.
+
+\textit{Thời hạn vá:} Khẩn cấp -- trong vòng 48 giờ.
+
+\textbf{XYZ-VULN-2025-002: Broken Authentication -- JWT với Khóa Yếu}
+
+\textit{ID:} XYZ-VULN-2025-002\\
+\textit{Mức độ:} Critical (CVSS Score: 9,1/10)\\
+\textit{Mô tả:} Hệ thống xác thực của XYZ Platform sử dụng JSON Web Token (JWT), nhưng khóa bí mật ký JWT (\texttt{SECRET\_KEY}) có độ dài chỉ 16 ký tự và được đặt cứng (hardcoded) trong file cấu hình \texttt{config.py} đã được tìm thấy trong repository Git công khai. Kẻ tấn công có thể dùng khóa này để tự tạo JWT hợp lệ cho bất kỳ tài khoản nào, kể cả tài khoản quản trị.
+
+\textit{Khuyến nghị:} Thay đổi ngay \texttt{SECRET\_KEY} bằng một chuỗi ngẫu nhiên tối thiểu 256 bit; xóa toàn bộ lịch sử commit chứa khóa trên Git; chuyển sang lưu trữ bí mật trong hệ thống Secrets Manager; vô hiệu hóa tất cả JWT hiện có.
+
+\textbf{XYZ-VULN-2025-003: Server-Side Request Forgery (SSRF)}
+
+\textit{ID:} XYZ-VULN-2025-003\\
+\textit{Mức độ:} Critical (CVSS Score: 8,6/10)\\
+\textit{Mô tả:} Tính năng ``nhập catalog sản phẩm từ URL'' cho phép người bán cung cấp URL để hệ thống tải xuống file Excel. Hệ thống không kiểm tra giới hạn URL, cho phép kẻ tấn công cung cấp URL trỏ đến các dịch vụ nội bộ (ví dụ: \texttt{http://169.254.169.254} là địa chỉ metadata của AWS EC2), từ đó thu thập thông tin môi trường đám mây và credentials.
+
+\section{Các Lỗ hổng Mức Cao (High)}
+
+Dưới đây là bảng tóm tắt 9 lỗ hổng mức High đã phát hiện:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{llp{5cm}l}
+\toprule
+\textbf{ID} & \textbf{Loại} & \textbf{Mô tả ngắn} & \textbf{CVSS} \\
+\midrule
+XYZ-VULN-004 & XSS Stored & Script độc trong tên sản phẩm & 8,2 \\
+XYZ-VULN-005 & IDOR & Truy cập hóa đơn khách hàng khác & 7,5 \\
+XYZ-VULN-006 & File Upload & Tải lên file thực thi (.php) & 8,0 \\
+XYZ-VULN-007 & Privilege Esc & Leo quyền từ user lên admin & 7,8 \\
+XYZ-VULN-008 & Hardcoded Creds & DB password trong source code & 7,4 \\
+XYZ-VULN-009 & XXE Injection & API nhập XML không an toàn & 7,6 \\
+XYZ-VULN-010 & Path Traversal & Truy cập file hệ thống ngoài webroot & 7,9 \\
+XYZ-VULN-011 & Race Condition & Điều kiện tranh chấp trong thanh toán & 7,2 \\
+XYZ-VULN-012 & Weak Crypto & Mã hóa DES cho số thẻ & 7,3 \\
+\bottomrule
+\end{tabular}
+\caption{Các lỗ hổng mức High -- XYZ Platform Q3/2025}
+\end{table}
+
+\section{Kế hoạch Khắc phục}
+
+\subsection{Lộ trình Ưu tiên}
+
+CyberShield Vietnam đề xuất lộ trình khắc phục theo ba giai đoạn:
+
+\textbf{Giai đoạn 1 (0 -- 7 ngày):} Vá ngay ba lỗ hổng Critical (XYZ-VULN-001, 002, 003). Đây là ưu tiên tuyệt đối. Nên cân nhắc tạm thời tắt tính năng tra cứu đơn hàng (API 001) và tính năng nhập catalog từ URL (API 003) cho đến khi vá xong.
+
+\textbf{Giai đoạn 2 (7 -- 30 ngày):} Vá tất cả 9 lỗ hổng mức High. Thực hiện theo thứ tự ưu tiên: XYZ-VULN-006 (File Upload), XYZ-VULN-007 (Privilege Escalation), XYZ-VULN-004 (XSS Stored), và các lỗ hổng còn lại.
+
+\textbf{Giai đoạn 3 (30 -- 90 ngày):} Vá tất cả lỗ hổng Medium và Low; thực hiện Security Code Review toàn bộ codebase; thiết lập quy trình DevSecOps với CI/CD pipeline tích hợp công cụ kiểm tra bảo mật tự động (SAST, DAST, SCA).
+
+\subsection{Kiểm tra Lại}
+
+CyberShield Vietnam sẽ thực hiện kiểm tra lại (retest) sau khi XYZ Corp hoàn thành vá lỗ hổng theo từng giai đoạn. Chi phí retest được bao gồm trong hợp đồng hiện tại.
+
+Chúng tôi sẵn sàng hỗ trợ đội kỹ thuật của XYZ Corp trong quá trình khắc phục. Liên hệ: redteam@cybershield-vn-fake.vn -- Đường dây khẩn: 1800-CYBER-911.
+
+\end{document}

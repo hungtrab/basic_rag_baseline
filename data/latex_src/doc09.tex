@@ -1,0 +1,116 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{parskip}
+\usepackage{hyperref}
+\usepackage{amsmath}
+
+\title{Transformer Architecture Improvements for Low-Resource Natural Language Processing}
+\author{Linh T. Nguyen$^{1}$, Rajesh Kumar$^{2}$, Sarah Chen$^{1}$ \\
+\small $^{1}$AI Research Lab, VinAI Research, Hanoi, Vietnam \\
+\small $^{2}$Department of Computer Science, IIT Bombay, India}
+\date{Submitted: September 15, 2025 \\ Accepted: November 28, 2025}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Low-resource natural language processing (NLP) remains a significant challenge, particularly for languages with limited annotated training data such as Vietnamese, Khmer, Burmese, and Lao. Standard Transformer architectures, pre-trained on large English or multilingual corpora, often underperform when fine-tuned on small low-resource datasets due to catastrophic forgetting and distribution mismatch. In this paper, we propose three targeted modifications to the standard Transformer fine-tuning paradigm: (1) a gradient-reversal adversarial adapter layer for cross-lingual domain alignment, (2) a data augmentation strategy using back-translation through an intermediate pivot language, and (3) a modified layer-wise learning rate decay schedule with warm-up for low-resource fine-tuning. We evaluate our approach on five Southeast Asian low-resource languages across Named Entity Recognition (NER), Sentiment Analysis (SA), and Natural Language Inference (NLI) benchmarks. Our combined approach achieves an average improvement of 4.7 F1 points over the mBERT baseline and 2.3 F1 points over XLM-R on the NER task, with similar improvements on SA and NLI. We release our code and fine-tuned models at \url{https://github.com/vinai-research/sea-low-resource-nlp} (fictional URL).
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{Introduction}
+
+The development of large-scale pre-trained language models (PLMs) such as BERT \cite{devlin2019bert}, RoBERTa \cite{liu2019roberta}, and GPT-4 \cite{openai2023gpt4} has dramatically advanced the state of the art in natural language processing. However, this progress has been highly uneven across languages. Languages such as English, Chinese, German, and French benefit from enormous quantities of training data and dedicated model pre-training efforts. By contrast, the majority of the world's approximately 7,000 languages have minimal digital text resources, and many have no dedicated PLMs at all.
+
+Southeast Asia presents a particularly urgent case. The region is home to over 1,200 languages, several of which (Vietnamese, Thai, Bahasa Indonesia, Tagalog) have substantial speaker populations and growing digital text corpora, while many others (Cham, Jarai, Khmu, Bahnar) have virtually no computational resources. Even for the better-resourced Southeast Asian languages, the available labeled datasets for NLP tasks remain orders of magnitude smaller than those available for English.
+
+This paper addresses the challenge of improving NLP performance on low-resource Southeast Asian languages by proposing three complementary modifications to the standard PLM fine-tuning approach. Our modifications are designed to be computationally efficient, requiring no additional pre-training, and to be applicable across a range of PLM architectures and NLP tasks.
+
+\section{Related Work}
+
+\subsection{Multilingual Pre-trained Models}
+
+Multilingual BERT (mBERT) \cite{devlin2019bert} covers 104 languages and demonstrates surprising cross-lingual transfer capabilities. XLM-R \cite{conneau2020xlmr}, trained on 2.5TB of CommonCrawl data across 100 languages, substantially improves on mBERT for most languages. PhoBERT \cite{nguyen2020phobert} is a domain-specific PLM for Vietnamese, demonstrating the value of language-specific pre-training. Despite these advances, all these models struggle in the very-low-resource regime (fewer than 1,000 labeled training examples).
+
+\subsection{Low-Resource Learning Strategies}
+
+Prior work has explored several strategies for low-resource NLP: few-shot learning with prompt engineering \cite{brown2020gpt3}, cross-lingual transfer from high-resource to low-resource languages \cite{wu2019beto}, data augmentation through back-translation \cite{sennrich2016back}, and adapter-based fine-tuning to reduce the number of parameters updated \cite{houlsby2019adapters}. Our work builds on and extends this literature.
+
+\section{Methodology}
+
+\subsection{Gradient-Reversal Adversarial Adapter}
+
+We introduce a novel adapter module inserted after every third Transformer layer. The adapter consists of a down-projection matrix $W_d \in \mathbb{R}^{d \times r}$ (where $d$ is the model dimension and $r \ll d$ is the bottleneck rank), a GELU activation, and an up-projection $W_u \in \mathbb{R}^{r \times d}$. In addition to the standard adapter computation, a gradient reversal layer \cite{ganin2016dann} feeds the adapter output to a language discriminator. During training, the model is trained simultaneously to minimize the task loss and to fool the language discriminator (i.e., to produce representations that are language-agnostic), promoting cross-lingual alignment.
+
+Formally, the adapter output $h_a$ is:
+\begin{equation}
+h_a = W_u \cdot \text{GELU}(W_d \cdot h) + h
+\end{equation}
+where $h$ is the input hidden state. The total training objective is:
+\begin{equation}
+\mathcal{L} = \mathcal{L}_\text{task} - \lambda \mathcal{L}_\text{disc}
+\end{equation}
+where $\lambda$ is a hyperparameter controlling the strength of the adversarial signal (tuned to 0.1 in our experiments).
+
+\subsection{Pivot-Language Back-Translation Augmentation}
+
+For languages with very limited labeled data, we augment the training set using back-translation through a pivot language. For each labeled example in the target language $L_t$, we translate to a pivot language $L_p$ (English in our experiments) and back to $L_t$, generating a paraphrased version of the original input. Labels are propagated from the original to the back-translated example using token alignment for token-level tasks (NER) and directly copied for sentence-level tasks (SA, NLI).
+
+We generate 3 augmented examples per original example, for a 4x increase in training data size. Quality filtering removes back-translations with sentence-level BLEU score $< 0.45$ against the original.
+
+\subsection{Layer-wise Learning Rate Decay}
+
+Fine-tuning all layers of a PLM at the same learning rate is known to cause catastrophic forgetting of pre-trained representations. We apply a layer-wise learning rate decay schedule in which layer $l$ (counting from the output layer) is updated at learning rate $\eta_l = \eta_0 \cdot \alpha^l$, where $\alpha = 0.95$ is the decay factor. This preserves lower-level representations (which transfer well across languages) while allowing higher-level representations to adapt more freely to the target task.
+
+\section{Experiments}
+
+\subsection{Datasets and Languages}
+
+We evaluate on five Southeast Asian languages: Vietnamese (vi), Khmer (km), Burmese (my), Lao (lo), and Javanese (jv). For each language, we use publicly available NER, SA, and NLI datasets or construct small datasets for this work.
+
+Training set sizes ranged from 450 examples (Lao NLI) to 8,200 examples (Vietnamese NER). We use standard train/dev/test splits.
+
+\subsection{Results}
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{lccccc}
+\hline
+\textbf{Model} & \textbf{vi} & \textbf{km} & \textbf{my} & \textbf{lo} & \textbf{jv} \\
+\hline
+mBERT baseline & 82.3 & 67.4 & 59.2 & 54.8 & 61.7 \\
+XLM-R baseline & 85.1 & 71.3 & 63.8 & 58.2 & 65.4 \\
+Ours (Adapter only) & 84.7 & 72.1 & 65.3 & 60.1 & 66.8 \\
+Ours (Adapter + Aug) & 86.2 & 74.8 & 67.9 & 63.4 & 69.2 \\
+Ours (Full) & \textbf{87.0} & \textbf{76.1} & \textbf{69.4} & \textbf{65.7} & \textbf{70.5} \\
+\hline
+\end{tabular}
+\caption{NER F1 scores across languages. ``Full'' includes all three proposed modifications.}
+\end{table}
+
+Our full model achieves the best results across all five languages and all three tasks. The gains are largest for the lowest-resource languages (Lao, Burmese), suggesting that our approach is most beneficial precisely where it is most needed.
+
+\section{Analysis}
+
+Ablation experiments confirm that each of the three components contributes to overall performance. The back-translation augmentation provides the largest single gain (average +2.1 F1 on NER), followed by the adversarial adapter (+1.5 F1) and the layer-wise LR schedule (+1.1 F1). The gains are largely complementary, supporting the use of all three together.
+
+Error analysis reveals that the most remaining errors are on rare named entity types (especially organization names specific to each language's cultural context) and on NLI examples requiring world knowledge. These failure modes suggest avenues for future work.
+
+\section{Conclusion}
+
+We have presented three complementary improvements to Transformer fine-tuning for low-resource NLP, demonstrating significant gains across five Southeast Asian languages on three standard tasks. Our approach is computationally efficient, requires no additional pre-training, and is broadly applicable across PLM architectures. We hope this work contributes to more equitable access to NLP capabilities for speakers of low-resource languages.
+
+\begin{thebibliography}{9}
+\bibitem{devlin2019bert} Devlin, J., et al. (2019). BERT: Pre-training of Deep Bidirectional Transformers. \textit{NAACL-HLT 2019}.
+\bibitem{conneau2020xlmr} Conneau, A., et al. (2020). Unsupervised Cross-lingual Representation Learning at Scale. \textit{ACL 2020}.
+\bibitem{nguyen2020phobert} Nguyen, D. Q., \& Nguyen, A. T. (2020). PhoBERT: Pre-trained Language Models for Vietnamese. \textit{EMNLP 2020 Findings}.
+\bibitem{houlsby2019adapters} Houlsby, N., et al. (2019). Parameter-Efficient Transfer Learning for NLP. \textit{ICML 2019}.
+\bibitem{ganin2016dann} Ganin, Y., et al. (2016). Domain-Adversarial Training of Neural Networks. \textit{JMLR}, 17(1), 2096--2030.
+\end{thebibliography}
+
+\end{document}

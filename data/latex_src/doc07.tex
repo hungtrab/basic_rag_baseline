@@ -1,0 +1,135 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{parskip}
+\usepackage{hyperref}
+\usepackage{booktabs}
+
+\title{\textbf{[INTERNAL --- RESTRICTED]} \\ TechCorp Inc. --- Annual Information Security Audit Report 2025}
+\author{Information Security Team \\ TechCorp Inc. \\ Prepared by: Chief Information Security Officer}
+\date{December 15, 2025}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\textbf{INTERNAL --- RESTRICTED DISTRIBUTION} \\
+Report Reference: TC-CISO-AUDIT-2025-001 \\
+Classification: Internal Confidential \\
+\textit{This report contains sensitive security information. Distribution is restricted to IT leadership, executive management, and the Board Audit Committee.}
+\end{center}
+
+\vspace{0.5cm}
+\tableofcontents
+\newpage
+
+\section{Executive Summary}
+
+TechCorp Inc. completed its annual information security audit for fiscal year 2025 in accordance with the ISO/IEC 27001:2022 framework and applicable regulatory requirements including SOC 2 Type II and the requirements of the U.S. Cyber Incident Reporting for Critical Infrastructure Act (CIRCIA). The audit was conducted by an internal team supported by external assessors from SecureStance LLC (engagement contract TC-SS-2025-047).
+
+\textbf{Overall Security Posture: Satisfactory with areas requiring improvement.}
+
+Key findings:
+\begin{itemize}
+    \item 3 Critical findings (down from 5 in 2024)
+    \item 11 High findings (up from 8 in 2024)
+    \item 24 Medium findings
+    \item 41 Low/informational findings
+\end{itemize}
+
+The increase in High findings is primarily attributable to the rapid expansion of TechCorp's cloud infrastructure in 2025 (AWS and Azure footprint grew approximately 340\% year-over-year following the acquisition of CloudPivot Inc. in Q2 2025), which outpaced security controls maturity in those environments. All 3 Critical findings have been remediated or have accepted remediation plans with executive sign-off.
+
+\section{Audit Scope and Methodology}
+
+\subsection{Scope}
+
+The audit covered:
+\begin{itemize}
+    \item All production IT systems and infrastructure (on-premise data centers in Austin TX and Dublin, Ireland; AWS us-east-1, us-west-2, eu-west-1; Azure East US)
+    \item Corporate networks and endpoints (approximately 12,400 managed devices globally)
+    \item Third-party and vendor access (87 active third-party integrations assessed)
+    \item Physical security of the Austin and Dublin data centers
+    \item Security awareness and training programs
+    \item Incident response capabilities (tabletop exercise conducted November 14, 2025)
+\end{itemize}
+
+The recently acquired CloudPivot infrastructure was included in the scope for the first time in 2025; findings related specifically to the CloudPivot integration are flagged with the tag ``[CP]'' throughout this report.
+
+\subsection{Methodology}
+
+The audit combined automated scanning (Tenable Nessus, Qualys VMDR, CrowdStrike Falcon), manual penetration testing (external and internal, conducted by SecureStance LLC in October 2025), policy and process review, and interviews with 34 system owners and technical staff.
+
+\section{Critical Findings}
+
+\subsection{CF-01: Unpatched Critical Vulnerabilities in CloudPivot Production Systems [CP]}
+
+\textbf{Severity:} Critical \\
+\textbf{Status:} Remediated (October 28, 2025)
+
+Upon acquisition closure (July 31, 2025), TechCorp's security team assessed the CloudPivot production environment and identified 14 servers running unpatched versions of OpenSSL (CVE-2024-0727 and CVE-2024-5535), 7 servers with end-of-life operating systems (CentOS 7, support ended June 2024), and 3 internet-facing application servers with known Remote Code Execution (RCE) vulnerabilities in their web application frameworks.
+
+Emergency patching was completed within 90 days of identification. All affected systems were migrated to TechCorp's managed patching program. No evidence of exploitation was found in forensic analysis of CloudPivot logs, though log retention prior to the acquisition was found to be inconsistent (see CF-02).
+
+\subsection{CF-02: Inadequate Log Retention and Monitoring --- CloudPivot [CP]}
+
+\textbf{Severity:} Critical \\
+\textbf{Status:} Remediation in progress (Target: February 28, 2026)
+
+CloudPivot's security logging infrastructure did not meet TechCorp's minimum 13-month retention standard. Logs in most CloudPivot systems were retained for only 30--90 days and were not forwarded to a centralized SIEM. This gap means it is not possible to fully reconstruct the security history of the CloudPivot environment prior to acquisition --- a significant compliance concern.
+
+Remediation plan: Migration of all CloudPivot systems to TechCorp's Splunk SIEM (current coverage: 78\% of formerly-CloudPivot systems; target: 100\% by February 28, 2026). Accepted residual risk related to the historical log gap has been documented and signed off by the CFO and CISO.
+
+\subsection{CF-03: Privileged Access Management Gaps in Legacy HR System}
+
+\textbf{Severity:} Critical \\
+\textbf{Status:} Remediated (September 15, 2025)
+
+An audit of privileged accounts in the legacy HR system (PeopleSoft 9.2) revealed 23 active accounts with system administrator privileges belonging to former employees who had been terminated between January 2022 and June 2025. Access had not been removed upon termination due to a process gap in the HR/IT offboarding workflow.
+
+Immediate remediation: All 23 accounts disabled. Forensic review found no evidence of unauthorized access from these accounts. Process remediation: Automated account deprovisioning workflow implemented between the HR system and Active Directory. Quarterly access reviews now mandatory for all privileged accounts.
+
+\section{Selected High Findings}
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{p{0.8cm}p{6cm}p{3cm}p{3cm}}
+\toprule
+\textbf{ID} & \textbf{Finding} & \textbf{Affected Systems} & \textbf{Status} \\
+\midrule
+HF-01 & MFA not enforced for all admin console access & AWS management consoles & In progress \\
+HF-02 & Excessive permissions in IAM roles [CP] & Azure (CloudPivot) & In progress \\
+HF-03 & Outdated TLS configurations (TLS 1.0/1.1 enabled) & 8 legacy APIs & Remediated Oct 2025 \\
+HF-04 & Phishing simulation failure rate: 23\% & All endpoints & Training program updated \\
+HF-05 & Inadequate DLP controls for customer PII & SaaS platform data exports & Under review \\
+\bottomrule
+\end{tabular}
+\caption{Selected High Severity Findings (2025 Audit)}
+\end{table}
+
+\section{Security Metrics and Trends}
+
+Mean Time to Detect (MTTD) for security incidents: 4.2 hours (2025 target: $\leq$6 hours; 2024 actual: 6.8 hours). Improvement attributable to expanded XDR coverage and SOC staffing increase from 12 to 18 analysts.
+
+Mean Time to Respond (MTTR) for security incidents: 9.7 hours (2025 target: $\leq$12 hours; 2024 actual: 14.3 hours).
+
+Security awareness training completion rate: 94.2\% of employees completed mandatory annual training (target: 98\%; 2024 actual: 91.4\%).
+
+\section{Recommendations}
+
+\begin{enumerate}
+    \item \textbf{Accelerate CloudPivot security integration:} Dedicate additional resources to complete the SIEM migration and IAM remediation. Current projected completion dates carry risk of slippage.
+    \item \textbf{Implement Zero Trust Network Access (ZTNA):} The rapid growth of cloud infrastructure makes traditional perimeter-based security inadequate. Recommend piloting a ZTNA solution (shortlisted vendors: Zscaler, Cloudflare Access) in H1 2026.
+    \item \textbf{Increase security awareness training effectiveness:} A 23\% phishing simulation failure rate is above the industry benchmark of 15\%. Recommend more frequent simulations (quarterly) and role-based training for high-risk groups.
+    \item \textbf{Formalize third-party risk management program:} With 87 active third-party integrations, TechCorp's third-party risk program needs additional structure. Recommend tiering vendors by risk and conducting annual security assessments for Tier 1 vendors.
+\end{enumerate}
+
+\section{Conclusion}
+
+TechCorp's security posture has improved year-over-year in several key metrics but faces significant challenges from the pace of cloud and acquisition-driven growth. The CloudPivot acquisition introduced concentrated security debt that is being actively managed. The Security team requests Board approval for a budget increase of USD 2.4 million in 2026 to fund the ZTNA initiative, additional SOC capacity, and enhanced third-party risk management tooling.
+
+\vspace{1cm}
+\textit{Prepared by the TechCorp Information Security Team. Questions or requests for clarification should be directed to the CISO's office. This report is subject to attorney-client privilege protection.}
+
+\end{document}

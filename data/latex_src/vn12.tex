@@ -1,0 +1,126 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{parskip}
+\usepackage{booktabs}
+\begin{document}
+
+\title{Quy trình Kiểm soát Rủi ro Tín dụng\\FintechVN Corp -- Tài liệu Quy trình Nội bộ}
+\author{Phòng Quản lý Rủi ro \& Ban Kiểm soát Nội bộ}
+\date{Phiên bản 3.2 -- Ngày hiệu lực: 01/01/2025}
+\maketitle
+
+\begin{center}
+\textbf{[NỘI BỘ -- CHỈ ĐỌC NỘI BỘ]}\\
+\textit{Tài liệu nội bộ mật. Chỉ dành cho nhân viên Phòng Quản lý Rủi ro, Ban Giám đốc và các cán bộ được ủy quyền. Nghiêm cấm chia sẻ ra ngoài.}
+\end{center}
+
+\tableofcontents
+\newpage
+
+\section{Khung Quản lý Rủi ro Tín dụng}
+
+\subsection{Giới thiệu về FintechVN Corp}
+
+FintechVN Corp là một công ty công nghệ tài chính (fintech) hàng đầu Việt Nam, được thành lập năm 2018 tại Hà Nội với vốn điều lệ 500 tỷ VNĐ. Công ty cung cấp các dịch vụ cho vay tiêu dùng trực tuyến, ví điện tử và các giải pháp thanh toán B2B. Đến cuối năm 2024, FintechVN Corp có hơn 2,8 triệu khách hàng cá nhân đang hoạt động và danh mục cho vay tổng cộng đạt 3.200 tỷ VNĐ. Công ty đã được Ngân hàng Nhà nước Việt Nam cấp phép hoạt động theo Giấy phép số 12/GP-NHNN/2019.
+
+Khung quản lý rủi ro tín dụng của FintechVN Corp được thiết kế theo ba tuyến phòng thủ (Three Lines of Defense): Tuyến 1 -- Đơn vị kinh doanh trực tiếp thực hiện và chịu trách nhiệm về rủi ro; Tuyến 2 -- Phòng Quản lý Rủi ro giám sát độc lập và đặt ra các chính sách; Tuyến 3 -- Ban Kiểm toán Nội bộ kiểm tra và đánh giá toàn bộ hệ thống.
+
+\subsection{Các Loại Rủi ro Tín dụng}
+
+FintechVN Corp xác định và quản lý ba loại rủi ro tín dụng chính:
+
+\textbf{Rủi ro vỡ nợ (Default Risk):} Khả năng người vay không thực hiện nghĩa vụ trả nợ đúng hạn. Đây là rủi ro cơ bản và quan trọng nhất, được đo bằng Xác suất vỡ nợ (Probability of Default -- PD).
+
+\textbf{Rủi ro tập trung (Concentration Risk):} Rủi ro phát sinh khi danh mục cho vay quá tập trung vào một nhóm khách hàng, một ngành nghề hoặc một địa lý nhất định.
+
+\textbf{Rủi ro thanh khoản tín dụng (Credit Liquidity Risk):} Rủi ro khi khách hàng tốt cần vay nhưng công ty thiếu vốn để giải ngân, hoặc khi tỷ lệ nợ xấu tăng đột biến ảnh hưởng đến khả năng huy động vốn mới.
+
+\section{Tiêu chí Phê duyệt Tín dụng}
+
+\subsection{Hệ thống Chấm điểm Tín dụng (Credit Scoring)}
+
+FintechVN Corp sử dụng hệ thống chấm điểm tín dụng tự động dựa trên mô hình học máy (Machine Learning Credit Scoring -- MLCS phiên bản 4.1), được phát triển nội bộ và tích hợp với nhiều nguồn dữ liệu. Điểm tín dụng được tính theo thang từ 300 đến 850, tương tự thang điểm FICO nhưng được điều chỉnh cho thị trường Việt Nam.
+
+Các biến đầu vào chính của mô hình MLCS bao gồm:
+
+\begin{itemize}
+\item Lịch sử tín dụng tại CIC (Trung tâm Thông tin Tín dụng Quốc gia): trọng số 35\%
+\item Thu nhập và khả năng trả nợ (Debt-to-Income ratio): trọng số 30\%
+\item Hành vi sử dụng ứng dụng FintechVN (lịch sử giao dịch, tần suất đăng nhập): trọng số 15\%
+\item Thông tin nhân khẩu học (tuổi, trình độ, nghề nghiệp, địa chỉ): trọng số 10\%
+\item Dữ liệu bên thứ ba (mạng xã hội, thuê bao điện thoại, điện lực): trọng số 10\%
+\end{itemize}
+
+\subsection{Phân loại Khách hàng và Hạn mức}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{llrrl}
+\toprule
+\textbf{Hạng} & \textbf{Điểm} & \textbf{Hạn mức tối đa} & \textbf{Lãi suất/tháng} & \textbf{Mô tả} \\
+\midrule
+Platinum & 750 -- 850 & 200 triệu VNĐ & 1,5\% & Rủi ro rất thấp \\
+Gold & 680 -- 749 & 100 triệu VNĐ & 2,0\% & Rủi ro thấp \\
+Silver & 600 -- 679 & 50 triệu VNĐ & 2,8\% & Rủi ro trung bình \\
+Bronze & 530 -- 599 & 20 triệu VNĐ & 3,5\% & Rủi ro cao \\
+Từ chối & Dưới 530 & 0 & -- & Không phê duyệt \\
+\bottomrule
+\end{tabular}
+\caption{Phân loại khách hàng và hạn mức tín dụng FintechVN Corp}
+\end{table}
+
+Ngoài điểm tín dụng, mọi khoản vay trên 50 triệu VNĐ đều phải qua xét duyệt thủ công bởi cán bộ tín dụng cấp cao (Senior Credit Officer). Các trường hợp đặc biệt (vay trên 150 triệu VNĐ hoặc có yếu tố bất thường) cần phê duyệt từ Ủy ban Tín dụng.
+
+\subsection{Điều kiện Bắt buộc}
+
+Ngoài điểm tín dụng, khách hàng phải đáp ứng các điều kiện bắt buộc sau:
+
+\begin{itemize}
+\item Độ tuổi: từ 20 đến 65 tuổi
+\item Quốc tịch: công dân Việt Nam (có CCCD/CMND hợp lệ)
+\item Nơi cư trú: đang sinh sống và làm việc tại các tỉnh/thành phố mà FintechVN đang hoạt động
+\item Thu nhập tối thiểu: 5 triệu VNĐ/tháng (xác minh qua sao kê lương hoặc HĐLĐ)
+\item Tỷ lệ nợ trên thu nhập (DTI): không vượt quá 50\%
+\item Không có nợ xấu nhóm 3 trở lên tại bất kỳ tổ chức tín dụng nào trong vòng 24 tháng gần nhất
+\end{itemize}
+
+\section{Hạn mức Tín dụng và Kiểm soát Danh mục}
+
+\subsection{Hạn mức Rủi ro Tổng thể}
+
+Ủy ban Quản lý Rủi ro (Risk Management Committee -- RMC) đặt ra các hạn mức rủi ro tổng thể hàng năm, được HĐQT phê duyệt. Năm 2025, các hạn mức chính bao gồm:
+
+\begin{itemize}
+\item Tỷ lệ nợ xấu (NPL -- Non-Performing Loan): không vượt quá \textbf{3,5\%} trên tổng dư nợ
+\item Tỷ lệ xóa nợ hàng năm (Write-off rate): không vượt quá \textbf{4,8\%}
+\item Tỷ lệ dự phòng rủi ro tín dụng (Credit Loss Provision): tối thiểu \textbf{5,2\%} trên tổng dư nợ
+\item Hạn mức tập trung ngành: không quá \textbf{20\%} tổng danh mục cho bất kỳ ngành nào
+\item Hạn mức tập trung địa lý: không quá \textbf{35\%} tổng danh mục cho một tỉnh/thành phố
+\end{itemize}
+
+\subsection{Hệ thống Cảnh báo Sớm}
+
+FintechVN Corp vận hành hệ thống Cảnh báo Sớm (Early Warning System -- EWS) tự động, chạy theo thời gian thực để phát hiện các dấu hiệu rủi ro tín dụng sớm. Hệ thống EWS giám sát các tín hiệu như: thay đổi tần suất sử dụng ứng dụng, chậm thanh toán các khoản nhỏ, thay đổi thông tin cư trú, tắt nhận thông báo, và các tín hiệu bất thường khác.
+
+Khi hệ thống EWS phát cảnh báo, quy trình xử lý được khởi động tự động: gửi nhắc nhở qua app và SMS (sau 1 -- 3 ngày trễ hạn), liên hệ điện thoại trực tiếp (sau 7 -- 15 ngày), chuyển sang đội thu hồi nợ chuyên biệt (sau 30 ngày).
+
+\section{Báo cáo Định kỳ}
+
+\subsection{Chu kỳ và Hình thức Báo cáo}
+
+Phòng Quản lý Rủi ro có trách nhiệm lập và trình các báo cáo rủi ro tín dụng theo chu kỳ sau:
+
+\textbf{Báo cáo hàng ngày (T+1):} Tỷ lệ phê duyệt, dư nợ mới giải ngân, tỷ lệ trễ hạn ngắn hạn (1 -- 7 ngày). Gửi đến: Giám đốc Rủi ro (CRO) và Tổng Giám đốc (CEO).
+
+\textbf{Báo cáo hàng tuần:} Phân tích cơ cấu danh mục theo hạng tín dụng, xu hướng nợ xấu, hiệu quả thu hồi nợ. Gửi đến: Ủy ban Quản lý Rủi ro.
+
+\textbf{Báo cáo hàng tháng:} Báo cáo toàn diện về hiệu năng danh mục, so sánh với kế hoạch và các hạn mức rủi ro, phân tích các trường hợp nợ xấu phát sinh mới. Gửi đến: HĐQT và Ban Kiểm soát.
+
+\textbf{Báo cáo hàng quý:} Báo cáo Stress Test (kiểm tra căng thẳng) mô phỏng tác động của các kịch bản kinh tế bất lợi (suy thoái kinh tế, tăng thất nghiệp, biến động lãi suất) lên danh mục tín dụng. Gửi đến: HĐQT và Ngân hàng Nhà nước (nếu được yêu cầu).
+
+Chính sách này do Phòng Quản lý Rủi ro soạn thảo, được Ban Giám đốc xem xét và HĐQT phê duyệt. Mọi thắc mắc hoặc đề xuất sửa đổi, xin liên hệ: riskmanagement@fintech-vn-fake.vn.
+
+\end{document}

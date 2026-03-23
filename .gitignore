@@ -1,0 +1,26 @@
+# LaTeX aux files
+*.toc
+*.aux
+*.log
+*.out
+*.synctex.gz
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Docker volumes / model cache
+models/
+.cache/
+docker/hf_cache/
+hf_cache/
+
+# Env files (no secrets here but keep out of repo)
+.env
+
+# IDE
+.idea/
+.vscode/

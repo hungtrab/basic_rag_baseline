@@ -1,0 +1,100 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{parskip}
+\usepackage{booktabs}
+\begin{document}
+
+\title{Hệ thống Retrieval-Augmented Generation Đa ngôn ngữ\\cho Tiếng Việt: Kiến trúc, Thực nghiệm và Đánh giá}
+\author{Phạm Quỳnh Anh\textsuperscript{1,2}, Hoàng Văn Minh\textsuperscript{1}, Đinh Thị Thu Hương\textsuperscript{2}\\
+\textsuperscript{1}Phòng Nghiên cứu NLP, Viện Công nghệ Thông tin, ĐHQG Hà Nội\\
+\textsuperscript{2}Trung tâm AI, Đại học Bách Khoa TP. Hồ Chí Minh}
+\date{Tạp chí Khoa học Máy tính và Hệ thống Thông minh, Tập 12, Số 2, 2025}
+\maketitle
+
+\begin{abstract}
+\textbf{Tóm tắt --} Bài báo này trình bày \textbf{ViRAG} -- một hệ thống Retrieval-Augmented Generation (RAG) được tối ưu hóa cho tiếng Việt, có khả năng xử lý tài liệu đa định dạng (văn bản thuần, PDF, HTML, LaTeX) và đa lĩnh vực (pháp luật, y tế, tài chính, giáo dục). ViRAG kết hợp mô hình embedding đa ngôn ngữ \textbf{ViEmbed-E5-large} (được tinh chỉnh từ multilingual-E5-large trên 12 triệu cặp câu tiếng Việt) với chiến lược truy xuất lai (Hybrid Retrieval) kết hợp BM25 và dense retrieval. Để đánh giá, chúng tôi xây dựng bộ benchmark \textbf{VietRAG-Bench} gồm 5.200 câu hỏi -- đáp với 8 chủ đề. Kết quả: ViRAG đạt \textbf{MRR@10 = 0,847} và \textbf{NDCG@10 = 0,821} trên VietRAG-Bench, vượt GPT-4-RAG (MRR@10 = 0,793) và mô hình RAG tiếng Việt tốt nhất trước đó PhoBERT-RAG (MRR@10 = 0,768). Độ trễ truy xuất trung bình là 187 ms cho corpus 1 triệu tài liệu.
+\end{abstract}
+
+\section{Giới thiệu}
+
+Mô hình ngôn ngữ lớn (Large Language Models -- LLM) như GPT-4, Claude và Llama đã thể hiện khả năng ấn tượng trong nhiều bài toán ngôn ngữ tự nhiên. Tuy nhiên, chúng có một nhược điểm cơ bản: kiến thức bị ``đóng băng'' tại thời điểm huấn luyện (knowledge cutoff) và có xu hướng ``ảo giác'' (hallucination) -- tạo ra thông tin sai lệch trông có vẻ tự tin và đáng tin cậy. Trong các ứng dụng yêu cầu thông tin chính xác, cập nhật và có thể kiểm chứng (như tra cứu pháp luật, hỏi đáp y tế, tư vấn tài chính), nhược điểm này là không thể chấp nhận được.
+
+Retrieval-Augmented Generation (RAG) -- được Lewis và cộng sự đề xuất năm 2020 -- là một phương pháp hiệu quả để giải quyết vấn đề này: thay vì để LLM trả lời từ kiến thức tham số, RAG trước tiên truy xuất các đoạn văn bản liên quan từ một kho tài liệu (corpus), sau đó cung cấp chúng làm ngữ cảnh cho LLM để sinh câu trả lời. Điều này giúp LLM ``có bằng chứng'' để trả lời, giảm thiểu hallucination và cho phép cập nhật kiến thức dễ dàng mà không cần huấn luyện lại mô hình.
+
+Tuy nhiên, hầu hết các hệ thống RAG hiện có được tối ưu cho tiếng Anh. Tiếng Việt có nhiều đặc thù cần xử lý: thanh điệu, từ ghép, thiếu dấu cách rõ ràng giữa các hình vị (morpheme), sự đa dạng phong cách viết giữa văn phong pháp lý, y khoa và thông thường. Bài báo này lấp đầy khoảng trống này bằng cách phát triển ViRAG -- một hệ thống RAG toàn diện và hiệu quả cho tiếng Việt.
+
+\section{Kiến trúc Hệ thống ViRAG}
+
+\subsection{Tổng quan Kiến trúc}
+
+ViRAG gồm bốn thành phần chính: (1) Bộ tiền xử lý tài liệu (Document Preprocessor), (2) Bộ mã hóa và lập chỉ mục (Encoder \& Indexer), (3) Bộ truy xuất lai (Hybrid Retriever), và (4) Bộ sinh câu trả lời (Answer Generator).
+
+\subsection{Bộ Mã hóa: ViEmbed-E5-large}
+
+Thành phần cốt lõi của ViRAG là mô hình embedding \textbf{ViEmbed-E5-large}, được phát triển bằng cách tinh chỉnh mô hình \texttt{multilingual-e5-large} (Wang và cộng sự, 2024) -- một mô hình embedding đa ngôn ngữ 560M tham số -- trên tập dữ liệu tiếng Việt do chúng tôi xây dựng.
+
+Tập dữ liệu huấn luyện bao gồm 12 triệu cặp (câu hỏi, đoạn văn có câu trả lời) thu thập từ các nguồn đa dạng: văn bản pháp luật (Cổng thông tin Pháp điển, 2,1 triệu cặp), tài liệu y khoa dịch sang tiếng Việt (1,8 triệu cặp), Wikipedia tiếng Việt (3,2 triệu cặp), diễn đàn hỏi đáp (StackOverflow tiếng Việt, Otofun, 2,9 triệu cặp) và dữ liệu tổng hợp bằng GPT-4 (2,0 triệu cặp).
+
+Mô hình được tinh chỉnh với hàm mất mát InfoNCE, sử dụng kỹ thuật in-batch negatives với batch size 2.048. Thời gian huấn luyện: 7 ngày trên 8 x NVIDIA A100 80GB.
+
+\subsection{Chiến lược Truy xuất Lai (Hybrid Retrieval)}
+
+ViRAG sử dụng chiến lược truy xuất lai kết hợp hai phương pháp:
+
+\textbf{Dense Retrieval:} Sử dụng ViEmbed-E5-large để tạo vector embedding cho cả câu hỏi và các đoạn văn trong corpus. Tìm kiếm Nearest Neighbor gần đúng bằng FAISS với cấu hình IndexHNSW (Hierarchical Navigable Small World), cho phép truy xuất trong 50 -- 80 ms trên corpus 1 triệu tài liệu.
+
+\textbf{Sparse Retrieval (BM25):} Sử dụng BM25 đã được điều chỉnh cho tiếng Việt, với trọng số k1=1.5 và b=0.75, kết hợp với tokenizer VnCoreNLP để tách từ chính xác cho tiếng Việt.
+
+Hai kết quả truy xuất được hợp nhất bằng thuật toán Reciprocal Rank Fusion (RRF), sau đó được tái xếp hạng bằng cross-encoder ViReranker-base (110M tham số) để tăng độ chính xác.
+
+\section{Bộ Benchmark VietRAG-Bench}
+
+Để đánh giá khách quan, chúng tôi xây dựng \textbf{VietRAG-Bench} -- bộ benchmark đánh giá RAG tiếng Việt toàn diện đầu tiên, gồm 5.200 câu hỏi đáp được xây dựng thủ công bởi đội chuyên gia thuộc tám lĩnh vực.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrr}
+\toprule
+\textbf{Lĩnh vực} & \textbf{Số câu hỏi} & \textbf{Tỷ lệ} \\
+\midrule
+Pháp luật Việt Nam & 900 & 17,3\% \\
+Y tế và Sức khỏe & 750 & 14,4\% \\
+Tài chính -- Ngân hàng & 700 & 13,5\% \\
+Giáo dục -- Khoa học & 650 & 12,5\% \\
+Lịch sử Việt Nam & 600 & 11,5\% \\
+Công nghệ thông tin & 550 & 10,6\% \\
+Du lịch -- Văn hóa & 550 & 10,6\% \\
+Nông nghiệp & 500 & 9,6\% \\
+\midrule
+\textbf{Tổng} & \textbf{5.200} & \textbf{100\%} \\
+\bottomrule
+\end{tabular}
+\caption{Cơ cấu VietRAG-Bench theo lĩnh vực}
+\end{table}
+
+\section{Kết quả Thực nghiệm}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Hệ thống} & \textbf{MRR@10} & \textbf{NDCG@10} & \textbf{Recall@10} & \textbf{Latency (ms)} \\
+\midrule
+BM25 (baseline) & 0,623 & 0,601 & 0,712 & 45 \\
+PhoBERT-RAG & 0,768 & 0,741 & 0,835 & 143 \\
+GPT-4-RAG (zero-shot) & 0,793 & 0,772 & 0,861 & 1.240 \\
+ViRAG (Dense only) & 0,812 & 0,789 & 0,874 & 156 \\
+\textbf{ViRAG (Hybrid)} & \textbf{0,847} & \textbf{0,821} & \textbf{0,903} & \textbf{187} \\
+\bottomrule
+\end{tabular}
+\caption{So sánh hiệu năng truy xuất trên VietRAG-Bench}
+\end{table}
+
+\section{Kết luận}
+
+Bài báo đã trình bày ViRAG -- hệ thống RAG tiếng Việt toàn diện đạt hiệu năng tốt nhất hiện tại với MRR@10 = 0,847 và độ trễ thực tế chấp nhận được (187 ms). Chúng tôi sẽ công khai mô hình ViEmbed-E5-large, bộ benchmark VietRAG-Bench và toàn bộ code của ViRAG tại \texttt{https://github.com/hust-nlp/virag} với giấy phép MIT. Hướng nghiên cứu tương lai bao gồm: RAG đa phương thức (văn bản + hình ảnh), RAG theo thời gian thực với dữ liệu liên tục cập nhật, và cải thiện thành phần sinh câu trả lời bằng LLM tiếng Việt chuyên biệt.
+
+\end{document}

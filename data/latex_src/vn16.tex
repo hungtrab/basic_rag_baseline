@@ -1,0 +1,113 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{parskip}
+\usepackage{booktabs}
+\begin{document}
+
+\title{Kế hoạch Phát triển Sản phẩm 2026\\DataTech Solutions -- Tài liệu Nội bộ}
+\author{Phòng Quản lý Sản phẩm (Product Management Office)}
+\date{Phiên bản 2.0 -- Tháng 12 năm 2025}
+\maketitle
+
+\begin{center}
+\textbf{[NỘI BỘ -- CHỈ ĐỌC NỘI BỘ]}\\
+\textit{Tài liệu kế hoạch nội bộ. Chỉ chia sẻ trong nội bộ DataTech Solutions. Nghiêm cấm phát tán ra ngoài tổ chức khi chưa được phép của CPO hoặc CEO.}
+\end{center}
+
+\tableofcontents
+\newpage
+
+\section{Tầm nhìn Sản phẩm và Sứ mệnh}
+
+DataTech Solutions là công ty phần mềm phân tích dữ liệu và Business Intelligence (BI) hàng đầu tại thị trường doanh nghiệp vừa và lớn tại Việt Nam. Được thành lập năm 2017 với vốn điều lệ ban đầu 20 tỷ VNĐ, công ty đã phát triển từ một đội ngũ 12 người lên đến 380 nhân sự hiện tại và đạt doanh thu 185 tỷ VNĐ trong năm 2025.
+
+\textbf{Tuyên bố Tầm nhìn 2026:} ``Trở thành nền tảng phân tích dữ liệu thông minh số một tại Đông Nam Á cho doanh nghiệp vừa và nhỏ, giúp mọi quyết định kinh doanh đều được dựa trên dữ liệu.''
+
+\textbf{Sứ mệnh sản phẩm:} Xây dựng hệ sinh thái sản phẩm DataTech Suite tích hợp AI, giúp doanh nghiệp biến dữ liệu thô thành insights có giá trị với chi phí và thời gian triển khai tối thiểu.
+
+Danh mục sản phẩm hiện tại của DataTech bao gồm ba sản phẩm chính: \textbf{DataSight} (nền tảng BI và dashboard), \textbf{DataFlow} (ETL và tích hợp dữ liệu), và \textbf{DataPredict} (phân tích dự báo). Kế hoạch năm 2026 sẽ mở rộng hệ sinh thái với hai sản phẩm mới: \textbf{DataChat} (hỏi đáp dữ liệu bằng ngôn ngữ tự nhiên) và \textbf{DataAgent} (tự động hóa phân tích dữ liệu dựa trên AI Agent).
+
+\section{Lộ trình Phát triển Sản phẩm 2026}
+
+\subsection{Quý 1/2026: Nền tảng AI và Cơ sở hạ tầng}
+
+Quý 1 tập trung vào việc xây dựng nền tảng AI cốt lõi cho toàn bộ hệ sinh thái DataTech. Công việc chính bao gồm:
+
+\textbf{DataSight 4.0:} Nâng cấp lớn với tính năng ``AI-Powered Narrative'' -- tự động tạo câu chuyện dữ liệu (data story) bằng tiếng Việt từ biểu đồ và bảng số liệu. Người dùng chỉ cần kéo thả dữ liệu vào, hệ thống sẽ tự động tạo ra phân tích ngôn ngữ tự nhiên giải thích xu hướng, điểm bất thường và khuyến nghị. Tính năng này sử dụng mô hình LLM nội bộ được tinh chỉnh cho dữ liệu doanh nghiệp tiếng Việt.
+
+\textbf{DataFlow 3.0:} Bổ sung connector mới cho 15 nguồn dữ liệu phổ biến tại thị trường Việt Nam (bao gồm MISA, Bravo, 1C, phần mềm kế toán Fast), cải thiện hiệu suất pipeline xử lý dữ liệu lớn (tăng 3x tốc độ so với DataFlow 2.x), và thêm tính năng Data Quality Monitoring tự động phát hiện bất thường trong dữ liệu.
+
+\textbf{Hạ tầng:} Di chuyển toàn bộ hạ tầng sang kiến trúc microservices trên Kubernetes; thiết lập cụm GPU cho việc chạy các mô hình AI (4 máy chủ NVIDIA H100 tại DC Việt Nam và Azure GPU Cloud).
+
+Nhân sự Q1: Tuyển thêm 15 kỹ sư backend (tập trung vào Python/Rust), 8 kỹ sư ML/AI, 5 kỹ sư hạ tầng (DevOps/MLOps).
+
+\subsection{Quý 2/2026: Ra mắt DataChat và Mở rộng DataPredict}
+
+\textbf{DataChat 1.0 -- Ra mắt chính thức:} DataChat là sản phẩm chiến lược nhất trong năm 2026, cho phép người dùng đặt câu hỏi về dữ liệu của họ bằng tiếng Việt thông thường và nhận câu trả lời dạng bảng, biểu đồ hoặc văn bản. Ví dụ: người dùng có thể hỏi ``Doanh thu của tôi trong 3 tháng gần nhất là bao nhiêu và xu hướng như thế nào?'' mà không cần biết SQL hay kỹ năng phân tích.
+
+DataChat hoạt động trên nền Text-to-SQL với mô hình được tinh chỉnh riêng và hệ thống kiểm tra kết quả tự động để đảm bảo tính chính xác. Giai đoạn beta (tháng 3 -- 4/2026) sẽ thử nghiệm với 30 khách hàng doanh nghiệp được chọn lọc. Ra mắt chính thức dự kiến tháng 5/2026.
+
+\textbf{DataPredict 2.0:} Bổ sung các mô hình dự báo time-series nâng cao (Prophet, N-BEATS, Temporal Fusion Transformer), thêm tính năng ``What-If Analysis'' cho phép mô phỏng các kịch bản kinh doanh, và tích hợp trực tiếp với DataSight để hiển thị dự báo ngay trên dashboard.
+
+\subsection{Quý 3/2026: DataAgent và Mở rộng Hệ sinh thái}
+
+\textbf{DataAgent 0.5 (Beta):} DataAgent là tầm nhìn xa nhất của DataTech -- một hệ thống AI Agent có khả năng tự động thực hiện các nhiệm vụ phân tích dữ liệu phức tạp theo lệnh của người dùng. Ví dụ: ``Hãy phân tích nguyên nhân tại sao doanh thu tháng này giảm 15\% và đề xuất giải pháp''. Agent sẽ tự động truy vấn dữ liệu từ nhiều nguồn, thực hiện các phân tích thống kê, tạo biểu đồ và trả về báo cáo hoàn chỉnh.
+
+\textbf{Marketplace Tích hợp:} Ra mắt DataTech Marketplace -- nơi các đối tác ISV (Independent Software Vendor) có thể bán các template dashboard, connector và mô hình AI tùy chỉnh xây dựng trên nền tảng DataTech. Đây là bước đầu tiên hướng đến mô hình kinh doanh nền tảng (platform business model).
+
+\subsection{Quý 4/2026: Mở rộng Thị trường và Củng cố}
+
+Q4 tập trung vào việc ổn định toàn bộ hệ sinh thái, cải thiện trải nghiệm người dùng dựa trên phản hồi từ các quý trước, và chuẩn bị cho việc mở rộng ra thị trường Đông Nam Á. Bổ sung tính năng đa ngôn ngữ (tiếng Anh, tiếng Thái) cho DataChat và DataSight để phục vụ khách hàng quốc tế.
+
+\section{Nguồn lực và Ngân sách}
+
+\subsection{Kế hoạch Nhân sự}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrr}
+\toprule
+\textbf{Bộ phận} & \textbf{Hiện tại (Q4/2025)} & \textbf{Kế hoạch (Q4/2026)} \\
+\midrule
+Kỹ thuật (Engineering) & 180 & 240 \\
+Sản phẩm (Product) & 28 & 38 \\
+Thiết kế (Design/UX) & 15 & 22 \\
+Nghiên cứu AI/ML & 32 & 55 \\
+Kinh doanh \& Marketing & 65 & 85 \\
+Hành chính \& Hỗ trợ & 60 & 70 \\
+\midrule
+\textbf{Tổng} & \textbf{380} & \textbf{510} \\
+\bottomrule
+\end{tabular}
+\caption{Kế hoạch nhân sự DataTech Solutions 2026}
+\end{table}
+
+\subsection{Ngân sách Phát triển Sản phẩm}
+
+Tổng ngân sách phát triển sản phẩm năm 2026 được đề xuất là \textbf{87 tỷ VNĐ}, chiếm 38\% doanh thu dự kiến (230 tỷ VNĐ). Phân bổ chính: Chi phí nhân sự kỹ thuật và AI: 52 tỷ (60\%); Hạ tầng đám mây và GPU: 18 tỷ (21\%); Công cụ phát triển và bản quyền: 8 tỷ (9\%); Nghiên cứu và thử nghiệm: 9 tỷ (10\%).
+
+\section{KPI và Mục tiêu Năm 2026}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{llr}
+\toprule
+\textbf{Chỉ số} & \textbf{Hiện tại (2025)} & \textbf{Mục tiêu 2026} \\
+\midrule
+Doanh thu & 185 tỷ VNĐ & 230 tỷ VNĐ (+24\%) \\
+Số khách hàng doanh nghiệp & 420 & 600 \\
+Tỷ lệ giữ chân KH (Retention) & 87\% & 91\% \\
+NPS (Net Promoter Score) & 42 & 55 \\
+Doanh thu từ sản phẩm mới & 0 & 35 tỷ VNĐ \\
+Thị phần thị trường BI Việt Nam & 12\% & 16\% \\
+\bottomrule
+\end{tabular}
+\caption{KPI và mục tiêu kinh doanh DataTech Solutions 2026}
+\end{table}
+
+Kế hoạch này sẽ được trình bày tại Hội nghị Lập kế hoạch Chiến lược thường niên vào ngày 5/1/2026. Mọi phản hồi và đóng góp, xin liên hệ Phòng Quản lý Sản phẩm qua email product@datatech-vn-fake.vn.
+
+\end{document}

@@ -1,0 +1,89 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{parskip}
+\usepackage{booktabs}
+\begin{document}
+
+\title{Trí tuệ Nhân tạo và Ứng dụng tại Việt Nam:\\Hiện trạng, Thách thức và Cơ hội}
+\author{Trung tâm Nghiên cứu Đổi mới Sáng tạo -- Bộ Khoa học và Công nghệ}
+\date{Báo cáo chuyên đề, tháng 3 năm 2025}
+\maketitle
+
+\tableofcontents
+\newpage
+
+\section{Tổng quan AI Toàn cầu}
+
+Trí tuệ nhân tạo (Artificial Intelligence -- AI) đang trải qua một cuộc cách mạng chưa từng có trong lịch sử công nghệ, được thúc đẩy bởi ba trụ cột chính: sự bùng nổ của dữ liệu, sức mạnh tính toán ngày càng tăng (đặc biệt nhờ chip GPU và chip AI chuyên dụng) và các đột phá thuật toán, đặc biệt là kiến trúc Transformer và mô hình ngôn ngữ lớn (Large Language Models -- LLM).
+
+Sự xuất hiện của ChatGPT vào tháng 11/2022 đã đánh dấu một bước ngoặt quan trọng, đưa AI từ lĩnh vực nghiên cứu chuyên sâu vào đời sống thường nhật của hàng tỷ người. Tiếp theo đó là hàng loạt mô hình mạnh mẽ: GPT-4 (OpenAI), Claude (Anthropic), Gemini (Google DeepMind), Llama (Meta), Mistral, và nhiều mô hình nguồn mở khác. Thị trường AI toàn cầu đạt khoảng 196 tỷ USD năm 2024 và dự kiến tăng trưởng với CAGR 37\% đến năm 2030, khi đó đạt hơn 1,8 nghìn tỷ USD theo ước tính của Grand View Research.
+
+Các ứng dụng AI hiện đang làm thay đổi mọi ngành nghề: y tế (chẩn đoán hình ảnh, khám phá thuốc), tài chính (phát hiện gian lận, giao dịch thuật toán), giáo dục (gia sư AI cá nhân hóa), nông nghiệp (drone AI theo dõi cây trồng, dự đoán sâu bệnh), vận tải (xe tự lái), sản xuất (robot thông minh, kiểm soát chất lượng bằng thị giác máy tính) và sáng tạo (sinh văn bản, hình ảnh, âm nhạc, video).
+
+\section{Hệ sinh thái AI Việt Nam}
+
+\subsection{Chính sách và Định hướng Nhà nước}
+
+Chính phủ Việt Nam đã sớm nhận ra tầm quan trọng chiến lược của AI. Ngày 26/1/2021, Thủ tướng Chính phủ đã phê duyệt \textbf{Chiến lược Quốc gia về Nghiên cứu, Phát triển và Ứng dụng Trí tuệ nhân tạo đến năm 2030} (Quyết định số 127/QĐ-TTg). Chiến lược đặt mục tiêu đưa Việt Nam vào nhóm 4 quốc gia dẫn đầu ASEAN về nghiên cứu, phát triển và ứng dụng AI; xây dựng được 10 thương hiệu AI Việt Nam có uy tín trong khu vực; và đào tạo được đội ngũ 100.000 chuyên gia AI đến năm 2030.
+
+Để thực hiện chiến lược này, ngân sách nhà nước đã phân bổ tổng cộng 8.700 tỷ VNĐ cho giai đoạn 2021 -- 2025, bao gồm đầu tư vào cơ sở hạ tầng tính toán (Trung tâm Dữ liệu Quốc gia, siêu máy tính), đào tạo nhân lực (học bổng tiến sĩ AI, chương trình hợp tác quốc tế), và hỗ trợ khởi nghiệp AI (Quỹ hỗ trợ AI Startup với 500 tỷ VNĐ).
+
+\subsection{Các Doanh nghiệp và Startup AI tiêu biểu}
+
+Hệ sinh thái AI Việt Nam đang phát triển sôi động với sự tham gia của cả các tập đoàn lớn lẫn các startup trẻ đầy sáng tạo.
+
+\textbf{VinAI Research} (thuộc Vingroup) là đơn vị nghiên cứu AI hàng đầu Việt Nam, với đội ngũ khoảng 400 nhà nghiên cứu và kỹ sư AI, nhiều người có bằng tiến sĩ từ các trường đại học hàng đầu thế giới. VinAI đã công bố nhiều công trình nghiên cứu đột phá tại các hội nghị quốc tế hàng đầu như NeurIPS, CVPR, ICLR và EMNLP.
+
+\textbf{FPT AI} là mảng AI của tập đoàn FPT, tập trung vào các giải pháp AI ứng dụng cho doanh nghiệp, bao gồm nhận dạng tiếng Việt (FPT.AI Voice), chatbot, OCR và phân tích dữ liệu. FPT.AI đã triển khai giải pháp tại hơn 300 doanh nghiệp lớn trong nước.
+
+\textbf{AIViet Corp} (giả lập) -- startup thành lập năm 2021 tại Hà Nội, chuyên về AI cho ngành y tế. Sản phẩm chủ lực là hệ thống chẩn đoán hỗ trợ bác sĩ bằng AI đọc phim X-quang và CT scan, đã được triển khai tại 45 bệnh viện. Năm 2024, AIViet Corp nhận đầu tư Series A 12 triệu USD từ quỹ 500 Global và Do Ventures.
+
+\textbf{LinguaViet AI} (giả lập) -- startup chuyên về xử lý ngôn ngữ tự nhiên tiếng Việt. Sản phẩm PhoBERT++ và ViGPT-7B của họ là các mô hình ngôn ngữ tiếng Việt tiên tiến nhất, được hàng trăm doanh nghiệp sử dụng thông qua API. Được định giá 85 triệu USD sau vòng gọi vốn tháng 6/2025.
+
+\textbf{AgroAI Vietnam} (giả lập) -- startup ứng dụng AI trong nông nghiệp, phát triển hệ thống drone AI và cảm biến IoT để giám sát sức khỏe cây trồng, dự báo thời tiết cực đoan và tối ưu hóa tưới tiêu, phân bón.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{llrl}
+\toprule
+\textbf{Công ty} & \textbf{Lĩnh vực} & \textbf{Định giá (triệu USD)} & \textbf{Năm thành lập} \\
+\midrule
+VinAI Research & Nghiên cứu AI & N/A (thuộc Vingroup) & 2019 \\
+FPT AI & Doanh nghiệp & N/A (thuộc FPT) & 2017 \\
+AIViet Corp & Y tế & 60 & 2021 \\
+LinguaViet AI & NLP & 85 & 2020 \\
+AgroAI Vietnam & Nông nghiệp & 32 & 2022 \\
+DriveAI VN & Tự lái & 120 & 2019 \\
+\bottomrule
+\end{tabular}
+\caption{Một số doanh nghiệp AI tiêu biểu tại Việt Nam (2025)}
+\end{table}
+
+\section{Các Ứng dụng Thực tiễn của AI tại Việt Nam}
+
+\subsection{AI trong Ngành Y tế}
+
+Ngành y tế là một trong những lĩnh vực ứng dụng AI thành công nhất tại Việt Nam. Hệ thống AI đọc phim chẩn đoán hình ảnh đã được triển khai tại nhiều bệnh viện lớn, giúp phát hiện sớm ung thư phổi, lao phổi, tổn thương não với độ chính xác ngang bằng hoặc vượt bác sĩ chuyên khoa trong một số trường hợp. Bệnh viện Bạch Mai và Bệnh viện Chợ Rẫy đã là những đơn vị tiên phong trong việc thử nghiệm và triển khai các hệ thống AI hỗ trợ chẩn đoán.
+
+\subsection{AI trong Giáo dục}
+
+Các nền tảng học trực tuyến như ELSA (English Language Speech Assistant) -- ứng dụng được phát triển bởi startup người Việt tại Silicon Valley -- đã được hàng triệu người Việt sử dụng để học tiếng Anh với sự hỗ trợ của AI nhận dạng giọng nói và phản hồi tức thì. Các nền tảng edtech trong nước như Toán Tư Duy, VioEdu, Marathon Education cũng đang tích hợp AI để cá nhân hóa lộ trình học tập.
+
+\subsection{AI trong Ngân hàng và Tài chính}
+
+Hệ thống AI phát hiện gian lận giao dịch đã được triển khai tại hầu hết các ngân hàng thương mại lớn của Việt Nam như Vietcombank, BIDV, Techcombank, VPBank. Chatbot AI giải quyết hàng triệu cuộc hỏi đáp khách hàng mỗi ngày. AI cũng được ứng dụng trong chấm điểm tín dụng (credit scoring) cho các khoản vay cá nhân và doanh nghiệp nhỏ.
+
+\section{Thách thức và Cơ hội}
+
+\subsection{Thách thức}
+
+Hệ sinh thái AI Việt Nam đang đối mặt với một số thách thức quan trọng. \textbf{Thứ nhất}, thiếu hụt nhân lực chất lượng cao: theo ước tính, Việt Nam hiện có khoảng 3.500 chuyên gia AI có trình độ tiến sĩ hoặc có kinh nghiệm nghiên cứu quốc tế, trong khi nhu cầu đã vượt 10.000 người. \textbf{Thứ hai}, thiếu dữ liệu chất lượng cao: đặc biệt là dữ liệu có nhãn (labeled data) cho tiếng Việt và các bài toán đặc thù Việt Nam. \textbf{Thứ ba}, hạ tầng tính toán còn hạn chế và chi phí cao.
+
+\subsection{Cơ hội}
+
+Tuy nhiên, Việt Nam có nhiều lợi thế cạnh tranh để phát triển AI. Dân số trẻ và năng động (hơn 60\% dưới 35 tuổi) với văn hóa học hỏi và tiếp thu công nghệ nhanh. Nền giáo dục STEM mạnh với nhiều sinh viên giỏi toán và khoa học máy tính. Vị trí địa lý chiến lược tại trung tâm Đông Nam Á với dân số đông (gần 100 triệu người) tạo ra lượng dữ liệu lớn. Chi phí phát triển AI thấp hơn so với Mỹ và châu Âu từ 60 -- 70\%. Đây là những cơ sở vững chắc để Việt Nam có thể trở thành một trung tâm AI quan trọng trong khu vực vào năm 2030.
+
+\end{document}

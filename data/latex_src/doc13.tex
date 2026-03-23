@@ -1,0 +1,152 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{parskip}
+\usepackage{hyperref}
+\usepackage{booktabs}
+
+\title{\textbf{[CONFIDENTIAL --- INTERNAL ONLY]} \\ Project Delta --- Cybersecurity Risk Analysis Report}
+\author{Information Security \& Compliance Division \\ Delta Technologies JSC, Vietnam}
+\date{October 30, 2025 \\ \textit{Next Review: April 30, 2026}}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\textbf{CONFIDENTIAL --- INTERNAL USE ONLY} \\
+Document Reference: DT-ISEC-RISK-2025-DELTA-009 \\
+Distribution: CEO, CTO, CISO, Board Risk Committee \\
+\textit{Do not copy or distribute outside the authorized recipient list.}
+\end{center}
+
+\tableofcontents
+\newpage
+
+\section{Executive Summary}
+
+This report presents the results of the 2025 cybersecurity risk assessment for Project Delta --- Delta Technologies JSC's core financial technology platform serving over 340 corporate clients across Vietnam and ASEAN. The assessment was conducted by the internal Information Security team in conjunction with external penetration testing specialists from CyberShield Vietnam (engagement DT-CS-2025-Q3-047).
+
+Overall risk rating: \textbf{HIGH} (previously: CRITICAL in 2024 assessment; improvement reflects completion of 14 of 18 remediation actions from the 2024 report).
+
+The assessment identified:
+\begin{itemize}
+    \item 2 Critical risks (down from 6 in 2024)
+    \item 7 High risks (down from 11 in 2024)
+    \item 18 Medium risks
+    \item 34 Low risks
+\end{itemize}
+
+The 2 remaining Critical risks relate to (1) authentication weaknesses in the legacy API gateway supporting older client integrations, and (2) inadequate encryption of data at rest in the disaster recovery (DR) site database cluster in Da Nang. Both have approved remediation plans with executive sponsorship; completion is targeted by December 31, 2025.
+
+\section{Assessment Scope and Methodology}
+
+\subsection{Scope}
+
+Project Delta platform components assessed:
+\begin{itemize}
+    \item Production environment: Viettel IDC Hanoi (primary); FPT Telecom Da Nang (DR site)
+    \item Platform services: Payment processing gateway, client API layer, core banking integration middleware, reporting and analytics module, administrative portal
+    \item Network perimeter and DMZ architecture
+    \item Client-facing web and mobile applications (Android, iOS)
+    \item Third-party integrations: 12 banks, 3 payment processors, 2 government e-tax portals
+    \item Employee endpoints and remote access infrastructure (247 staff with system access)
+\end{itemize}
+
+\subsection{Testing Methodology}
+
+The assessment combined: automated vulnerability scanning (Nessus, OWASP ZAP for web applications), manual penetration testing (black-box external testing, grey-box internal testing), social engineering simulation (phishing campaign targeting 45 staff with privileged access), review of security architecture documentation, and interview-based assessment of security processes and procedures.
+
+The external penetration test was conducted from September 22 to October 10, 2025. The social engineering simulation was conducted October 14--17, 2025, with 9 of 45 targeted staff (20\%) clicking the simulated phishing link --- a rate considered moderately high.
+
+\section{Critical Risk Findings}
+
+\subsection{CR-01: Authentication Weaknesses in Legacy API Gateway}
+
+\textbf{Severity:} Critical \\
+\textbf{CVSS Score (Fictional):} 9.1 (Critical) \\
+\textbf{Affected Component:} Legacy API Gateway v2.4 (serving 87 client integrations not yet migrated to the new API v3.0)
+
+The CyberShield penetration test team identified that the legacy API Gateway v2.4 uses HMAC-SHA1 for request authentication with a fixed-rotation key schedule (keys rotate every 90 days). A timing side-channel attack against the HMAC verification endpoint was demonstrated to allow partial key recovery within approximately 4,000 authentication attempts --- a volume achievable within the current rate-limiting thresholds. Full key recovery would allow an attacker to forge authenticated API requests, potentially accessing or manipulating transaction data for any of the 87 affected client accounts.
+
+Additionally, the legacy gateway does not enforce TLS 1.3 (accepting TLS 1.2 with weak cipher suites), and session tokens have no explicit expiry, persisting until manually revoked.
+
+\textbf{Remediation Plan:}
+\begin{itemize}
+    \item Immediate: Reduce rate limits to 200 requests/minute per client (implemented October 22)
+    \item Short-term: Migrate all 87 remaining legacy client integrations to API v3.0 (uses mutual TLS + JWT with RSA-256 and 1-hour token expiry). Target: December 31, 2025. CTO has designated this as a P0 engineering priority.
+    \item As-of-report: 31 of 87 legacy clients have been migrated (35.6\%)
+\end{itemize}
+
+\subsection{CR-02: Unencrypted Data at Rest --- DR Site Database}
+
+\textbf{Severity:} Critical \\
+\textbf{Affected Component:} PostgreSQL database cluster, FPT Telecom Da Nang DR site
+
+The PostgreSQL database cluster at the Da Nang DR site does not use Transparent Data Encryption (TDE). The primary production databases at Viettel IDC Hanoi are encrypted (AES-256); however, the DR replication stream delivers plaintext data to the Da Nang cluster. Physical access to the Da Nang facility is shared with other FPT Telecom tenants and was assessed as having weaker physical security controls than the primary site (no biometric access control; visitor log not consistently maintained during the assessment period).
+
+The Da Nang cluster contains full replicas of production data, including transaction records for all 340 clients, PII for approximately 1.8 million end-users, and bank account and partial payment card data.
+
+\textbf{Remediation Plan:}
+\begin{itemize}
+    \item Enable PostgreSQL TDE using pgcrypto with AES-256 key management via AWS KMS (the Company has an existing AWS account for key management services). Target: November 30, 2025.
+    \item Upgrade physical security at Da Nang facility: dedicated rack with electronic lock, visitor management review. Target: December 31, 2025.
+    \item Budget approved: VND 320,000,000 (TDE implementation and physical upgrades combined).
+\end{itemize}
+
+\section{Selected High Risk Findings}
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{p{1.2cm}p{6cm}p{3.5cm}p{2.5cm}}
+\toprule
+\textbf{ID} & \textbf{Finding} & \textbf{Component} & \textbf{Status} \\
+\midrule
+HR-01 & Admin portal lacks MFA & Admin Portal & In progress \\
+HR-02 & Log retention $<$ 12 months & Core platform & Remediated \\
+HR-03 & Overprivileged service accounts (11 accounts with DB admin) & Production DB & In progress \\
+HR-04 & Client data accessible without row-level security & Analytics Module & Under design \\
+HR-05 & Patch lag: 32 servers $>$90 days behind patching cycle & Mixed & In progress \\
+HR-06 & No WAF for mobile API endpoints & Mobile API & Remediated \\
+HR-07 & Phishing simulation: 20\% click rate & All users & Training updated \\
+\bottomrule
+\end{tabular}
+\caption{Selected High Risk Findings --- Project Delta 2025 Assessment}
+\end{table}
+
+\section{Compliance Status}
+
+\subsection{Vietnamese Regulatory Requirements}
+
+Delta Technologies JSC operates under the following Vietnamese cybersecurity regulatory frameworks:
+\begin{itemize}
+    \item \textbf{Cybersecurity Law (No. 24/2018/QH14):} The Company is classified as a ``critical information infrastructure'' operator in the financial services sector. Compliance assessment: substantially compliant; the two Critical findings represent the main gaps.
+    \item \textbf{Circular 09/2020/TT-NHNN (SBV)} on information technology security in banking: Partial compliance; gaps in access control (HR-03) and data encryption (CR-02) are the primary deficiencies.
+    \item \textbf{Decree 13/2023/ND-CP on Personal Data Protection:} Data Protection Officer appointed. Data mapping completed. Data Subject Request (DSR) procedures in place. Assessment: compliant, with minor documentation gaps.
+\end{itemize}
+
+\subsection{International Standards}
+
+The Company targets PCI-DSS 4.0 compliance for its payment processing components. The 2025 assessment found 4 of 12 Requirements partially non-compliant; primary gaps relate to network segmentation (Req. 1), authentication (Req. 8, aligns with CR-01), and logging/monitoring (Req. 10).
+
+A formal PCI-DSS QSA assessment is scheduled for Q1 2026.
+
+\section{Recommendations and 2026 Security Roadmap}
+
+\begin{enumerate}
+    \item \textbf{Complete all Critical and High remediation by Q1 2026.} CR-01 and CR-02 remediation must close by December 31, 2025 as committed to the Board.
+    \item \textbf{Implement Zero Trust architecture for internal services.} Current flat internal network architecture creates excessive lateral movement risk. Estimated investment: VND 2.5 billion over 18 months.
+    \item \textbf{Establish a formal Vulnerability Disclosure Program (VDP).} Client-facing financial platforms are increasingly targeted by responsible disclosure researchers; a formal VDP reduces risk and demonstrates security maturity. Recommended launch: Q2 2026.
+    \item \textbf{Increase security awareness training frequency to quarterly.} The 20\% phishing click rate is unacceptable for a financial services platform.
+    \item \textbf{Security budget request for 2026:} VND 8.4 billion (up from VND 5.1 billion in 2025), primarily for Zero Trust implementation, expanded security operations center (SOC) coverage, and PCI-DSS certification.
+\end{enumerate}
+
+\section{Conclusion}
+
+Project Delta's security posture has improved substantially since the 2024 assessment, reflecting the commitment of the engineering and security teams to the remediation program. The transition from CRITICAL to HIGH overall risk rating is a meaningful achievement. However, the remaining Critical findings --- particularly the API authentication weakness affecting 87 client integrations --- represent significant business risk and must be resolved before year-end. The Board is asked to note the risk status and confirm its commitment to the approved remediation timelines and 2026 security budget.
+
+\vspace{1cm}
+\textit{This document is classified CONFIDENTIAL. It is intended solely for the named recipients. If you have received this document in error, please contact the CISO office immediately and destroy all copies.}
+
+\end{document}

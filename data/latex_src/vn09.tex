@@ -1,0 +1,105 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{parskip}
+\usepackage{booktabs}
+\begin{document}
+
+\title{Ứng dụng Học sâu trong Nhận dạng Giọng nói Tiếng Việt:\\Mô hình Transformer đa nhiệm vụ cho Phương ngữ Bắc -- Nam}
+\author{Nguyễn Minh Tuấn\textsuperscript{1}, Trần Thị Lan Anh\textsuperscript{1}, Lê Văn Đức\textsuperscript{2}\\
+\textsuperscript{1}Phòng Thí nghiệm Xử lý Ngôn ngữ Tự nhiên, Viện Công nghệ Thông tin\\
+\textsuperscript{2}Trung tâm AI, Trường Đại học Bách Khoa Hà Nội}
+\date{Tạp chí Tin học và Điều khiển học, Tập 40, Số 3, tháng 9/2025}
+\maketitle
+
+\begin{abstract}
+\textbf{Tóm tắt --} Bài báo này trình bày một phương pháp học sâu mới cho bài toán nhận dạng giọng nói tự động (Automatic Speech Recognition -- ASR) tiếng Việt, đặc biệt tập trung vào việc xử lý đồng thời hai phương ngữ chính: phương ngữ Bắc (Hà Nội) và phương ngữ Nam (TP. Hồ Chí Minh). Chúng tôi đề xuất kiến trúc \textbf{ViSpeech-MT} (Vietnamese Speech Multi-Task Transformer), một mô hình dựa trên kiến trúc Transformer được điều chỉnh để học đặc trưng đa nhiệm vụ: nhận dạng giọng nói, nhận diện phương ngữ và phân loại cảm xúc cùng lúc. Mô hình được huấn luyện trên tập dữ liệu \textbf{VietSpeech-4000} -- một tập dữ liệu mới do nhóm tác giả thu thập với 4.000 giờ âm thanh và 850.000 câu từ 3.200 người nói. Kết quả thực nghiệm cho thấy ViSpeech-MT đạt \textbf{WER = 6,8\%} trên tập kiểm tra chuẩn VietBench-2025, vượt trội so với mô hình cơ sở Whisper-large-v3 (WER = 9,2\%) và mô hình PhoSpeech (WER = 8,1\%). Điểm F1 phân loại phương ngữ đạt \textbf{0,923}.
+\end{abstract}
+
+\section{Giới thiệu}
+
+Tiếng Việt là một ngôn ngữ thanh điệu (tonal language) thuộc hệ ngữ Môn -- Khmer, với sáu thanh điệu đặc trưng: bằng, huyền, hỏi, ngã, sắc và nặng. Sự đa dạng về thanh điệu cùng với sự phong phú về phương ngữ vùng miền khiến nhận dạng giọng nói tiếng Việt trở thành một thách thức kỹ thuật lớn đối với các hệ thống ASR hiện đại.
+
+Mặc dù các mô hình ASR toàn cầu như Whisper (Radford và cộng sự, 2023) và SeamlessM4T (Meta AI, 2023) đã đạt được hiệu năng ấn tượng trên tiếng Việt, chúng vẫn còn nhiều hạn chế khi xử lý các biến thể phương ngữ, đặc biệt là sự khác biệt về phát âm thanh điệu giữa phương ngữ Bắc và Nam. Ví dụ, thanh ``hỏi'' và ``ngã'' thường bị hợp nhất trong phát âm Nam Bộ, tạo ra cặp âm vị học dễ gây nhầm lẫn cho các mô hình huấn luyện chủ yếu trên dữ liệu phương ngữ Bắc.
+
+Bài báo này đóng góp ba điểm mới chính: (1) Thu thập và công bố tập dữ liệu VietSpeech-4000 -- tập dữ liệu ASR tiếng Việt lớn nhất và cân bằng nhất về phương ngữ từ trước đến nay; (2) Đề xuất kiến trúc ViSpeech-MT với cơ chế đa nhiệm vụ hiệu quả; (3) Đánh giá toàn diện trên nhiều điều kiện âm thanh và phương ngữ khác nhau.
+
+\section{Phương pháp}
+
+\subsection{Tập dữ liệu VietSpeech-4000}
+
+Tập dữ liệu VietSpeech-4000 được thu thập từ tháng 6/2023 đến tháng 4/2025 thông qua nhiều phương pháp: ghi âm có kiểm soát (studio-quality) với 800 người nói chuyên nghiệp tại Hà Nội và TP. HCM; ghi âm trong điều kiện thực tế (spontaneous speech) với 2.400 người nói thông thường thông qua ứng dụng điện thoại VietVoice; và 800 giờ tổng hợp từ các nguồn âm thanh công khai đã được xử lý và kiểm tra chất lượng. Phân bố phương ngữ: Bắc 45\%, Nam 40\%, Trung 15\%.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Tập dữ liệu} & \textbf{Giờ âm thanh} & \textbf{Số câu} & \textbf{Số người nói} \\
+\midrule
+Huấn luyện (Train) & 3.600 & 765.000 & 2.880 \\
+Kiểm tra (Dev) & 200 & 42.500 & 160 \\
+Đánh giá (Test) & 200 & 42.500 & 160 \\
+\midrule
+\textbf{Tổng cộng} & \textbf{4.000} & \textbf{850.000} & \textbf{3.200} \\
+\bottomrule
+\end{tabular}
+\caption{Thống kê tập dữ liệu VietSpeech-4000}
+\end{table}
+
+\subsection{Kiến trúc ViSpeech-MT}
+
+Kiến trúc ViSpeech-MT dựa trên mô hình encoder -- decoder Transformer với các thành phần chính sau:
+
+\textbf{Encoder âm thanh:} Sử dụng 24 lớp Transformer encoder với chiều ẩn 1.024 và 16 đầu attention. Đầu vào là đặc trưng log-mel filterbank 80 chiều, được tính từ cửa sổ 25 ms với bước dịch 10 ms. Một module nhận diện phương ngữ (Dialect ID) được gắn vào lớp encoder thứ 12, cho phép chia sẻ tham số giữa các nhiệm vụ.
+
+\textbf{Decoder văn bản:} Sử dụng 12 lớp Transformer decoder với kỹ thuật cross-attention đặc biệt: ngoài attention đến đầu ra encoder thông thường, decoder còn nhận thêm tín hiệu phương ngữ từ module Dialect ID, cho phép điều chỉnh xác suất của các cặp âm vị dễ nhầm lẫn theo phương ngữ.
+
+Tổng số tham số của ViSpeech-MT là 632 triệu, tương đương với Whisper-large-v3 nhưng với cấu trúc multi-task giúp sử dụng tham số hiệu quả hơn.
+
+\section{Thực nghiệm}
+
+Các thí nghiệm được thực hiện trên cụm GPU gồm 8 máy chủ NVIDIA A100 80GB, với thời gian huấn luyện khoảng 14 ngày. Chúng tôi sử dụng bộ tối ưu AdamW với learning rate khởi đầu $10^{-4}$, warm-up 4.000 bước và cosine annealing. Batch size là 256 câu mỗi GPU.
+
+\section{Kết quả}
+
+\subsection{So sánh với Các mô hình Cơ sở}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Mô hình} & \textbf{WER Bắc (\%)} & \textbf{WER Nam (\%)} & \textbf{WER TB (\%)} \\
+\midrule
+Google Speech-to-Text & 10,4 & 14,7 & 12,3 \\
+Whisper-large-v3 & 8,7 & 10,1 & 9,2 \\
+PhoSpeech (baseline) & 7,5 & 9,2 & 8,1 \\
+ViSpeech-MT (đề xuất) & \textbf{5,9} & \textbf{7,9} & \textbf{6,8} \\
+\bottomrule
+\end{tabular}
+\caption{So sánh WER (\%) trên tập VietBench-2025}
+\end{table}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Nhiệm vụ phụ} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
+\midrule
+Nhận diện phương ngữ & 0,931 & 0,915 & 0,923 \\
+Phân loại cảm xúc & 0,872 & 0,848 & 0,860 \\
+\bottomrule
+\end{tabular}
+\caption{Hiệu năng các nhiệm vụ phụ của ViSpeech-MT}
+\end{table}
+
+\subsection{Phân tích Lỗi}
+
+Phân tích chi tiết cho thấy phần lớn lỗi của ViSpeech-MT tập trung ở hai loại: (1) Nhầm lẫn giữa thanh hỏi và ngã trong giọng Nam (chiếm 34\% tổng lỗi); và (2) Nhầm lẫn từ đồng âm trong các ngữ cảnh đặc thù của từng vùng miền (23\% tổng lỗi). Đây là các thách thức nội tại của tiếng Việt, cần thêm dữ liệu và nghiên cứu trong tương lai.
+
+\section{Kết luận}
+
+Bài báo đã trình bày mô hình ViSpeech-MT -- một kiến trúc ASR đa nhiệm vụ mới đạt kết quả tốt nhất hiện tại (state-of-the-art) trên tiếng Việt, với WER = 6,8\% và F1 phân loại phương ngữ = 0,923. Tập dữ liệu VietSpeech-4000 và mã nguồn của ViSpeech-MT sẽ được công khai tại địa chỉ \texttt{https://github.com/viet-nlp-lab/vispeech-mt} để thúc đẩy nghiên cứu cộng đồng. Trong tương lai, chúng tôi dự định mở rộng nghiên cứu sang nhận dạng tiếng nói phương ngữ Trung và các phương ngữ dân tộc thiểu số tại Việt Nam.
+
+\end{document}

@@ -1,0 +1,118 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{parskip}
+\usepackage{booktabs}
+\begin{document}
+
+\title{Tối ưu hóa Mô hình Ngôn ngữ Lớn bằng Phương pháp Lượng tử hóa:\\So sánh GPTQ, AWQ và GGUF trên Phần cứng Tiêu dùng}
+\author{Lê Thanh Bình\textsuperscript{1}, Nguyễn Thị Phương Thảo\textsuperscript{1,2}, Vũ Minh Quân\textsuperscript{2}\\
+\textsuperscript{1}Khoa Công nghệ Thông tin, Trường Đại học Công nghệ -- ĐHQG Hà Nội\\
+\textsuperscript{2}Trung tâm Nghiên cứu AI, Viện Toán học -- Viện Hàn lâm KH\&CN Việt Nam}
+\date{Hội nghị Quốc gia về Trí tuệ Nhân tạo (AIVN 2025), Hà Nội, tháng 11/2025}
+\maketitle
+
+\begin{abstract}
+\textbf{Tóm tắt --} Mô hình ngôn ngữ lớn (LLM -- Large Language Models) với hàng tỷ tham số đang ngày càng trở nên phổ biến nhưng đồng thời đặt ra thách thức lớn về yêu cầu phần cứng. Lượng tử hóa (quantization) là kỹ thuật nén mô hình hiệu quả, giảm kích thước bộ nhớ và tăng tốc độ suy luận bằng cách giảm độ chính xác số học của các tham số mô hình. Bài báo này thực hiện đánh giá toàn diện và so sánh ba phương pháp lượng tử hóa LLM phổ biến nhất hiện nay: \textbf{GPTQ} (Generative Pre-trained Transformer Quantization), \textbf{AWQ} (Activation-aware Weight Quantization) và \textbf{GGUF} (GPT-Generated Unified Format, dùng trong llama.cpp). Thực nghiệm được tiến hành trên ba mô hình cơ sở: Llama-3.1-8B, Mistral-7B-v0.3 và ViLLM-7B (mô hình tiếng Việt của nhóm tác giả), được đánh giá trên phần cứng tiêu dùng (NVIDIA RTX 4090 24GB và Apple M3 Max 64GB) và đánh giá chất lượng trên bộ benchmark ViEval-LLM. Kết quả cho thấy AWQ đạt cân bằng tốt nhất giữa hiệu năng và tốc độ, trong khi GGUF linh hoạt nhất cho triển khai trên CPU.
+\end{abstract}
+
+\section{Giới thiệu}
+
+Trong những năm gần đây, các mô hình ngôn ngữ lớn (LLM) đã đạt được những bước tiến vượt bậc về hiệu năng, từ GPT-3 (175 tỷ tham số, 2020) đến GPT-4, Claude 3, Llama 3 và hàng chục mô hình mạnh mẽ khác. Tuy nhiên, sức mạnh này đi kèm với chi phí tính toán và bộ nhớ khổng lồ: một mô hình 7 tỷ tham số ở độ chính xác đầy đủ FP32 cần khoảng 28 GB VRAM, trong khi mô hình 70 tỷ tham số cần hơn 140 GB -- vượt xa khả năng của hầu hết phần cứng tiêu dùng và ngay cả nhiều máy chủ đám mây.
+
+Lượng tử hóa (quantization) là một trong những kỹ thuật nén mô hình hiệu quả và được nghiên cứu nhiều nhất. Ý tưởng cơ bản là thay vì lưu trữ mỗi tham số với độ chính xác 32 bit (FP32) hoặc 16 bit (FP16/BF16), ta biểu diễn chúng với số bit ít hơn: 8 bit (INT8), 4 bit (INT4) hoặc thậm chí 2 -- 3 bit. Điều này có thể giảm kích thước mô hình 2 -- 8 lần và tăng tốc độ suy luận đáng kể, với chi phí là mất mát chất lượng (perplexity degradation) cần được tối thiểu hóa.
+
+Bài báo này đóng góp: (1) Đánh giá toàn diện và công bằng ba phương pháp lượng tử hóa phổ biến nhất (GPTQ, AWQ, GGUF) trên các mô hình và phần cứng khác nhau; (2) Đặc biệt chú trọng đánh giá chất lượng tiếng Việt sau lượng tử hóa; (3) Hướng dẫn thực hành cho các nhà phát triển Việt Nam muốn triển khai LLM trên phần cứng có hạn.
+
+\section{Các Phương pháp Lượng tử hóa}
+
+\subsection{GPTQ -- Generative Pre-trained Transformer Quantization}
+
+GPTQ được đề xuất bởi Frantar và cộng sự (NeurIPS 2022) và là một trong những phương pháp lượng tử hóa sau huấn luyện (Post-Training Quantization -- PTQ) đầu tiên đạt hiệu quả cao cho LLM ở mức 4-bit. GPTQ dựa trên phương pháp OBQ (Optimal Brain Quantization) cổ điển nhưng được tối ưu hóa đáng kể về tốc độ.
+
+Ý tưởng chính của GPTQ là lượng tử hóa từng lớp (layer) của mô hình một cách tuần tự, đồng thời điều chỉnh các trọng số chưa được lượng tử hóa để bù đắp lỗi lượng tử hóa của các trọng số đã được xử lý. Quá trình này sử dụng một tập dữ liệu hiệu chuẩn (calibration dataset) nhỏ (thường 128 -- 512 câu) để ước lượng Hessian matrix của hàm mất mát, từ đó tính toán lỗi lượng tử hóa tối ưu. GPTQ hỗ trợ lượng tử hóa INT4 và INT8, với tuỳ chọn ``groupsize'' để kiểm soát sự đánh đổi giữa tỉ lệ nén và chất lượng.
+
+\textbf{Ưu điểm của GPTQ:} Tốc độ lượng tử hóa nhanh (một mô hình 7B chỉ mất khoảng 15 -- 20 phút trên GPU); hỗ trợ tốt trong hệ sinh thái Hugging Face (thư viện \texttt{auto-gptq}); tốc độ suy luận nhanh khi có GPU NVIDIA.
+
+\textbf{Nhược điểm:} Phụ thuộc vào GPU NVIDIA; quá trình lượng tử hóa cần GPU; chất lượng đôi khi thấp hơn AWQ ở cùng mức bit.
+
+\subsection{AWQ -- Activation-aware Weight Quantization}
+
+AWQ được đề xuất bởi Lin và cộng sự (MLSys 2024) từ MIT. Điểm khác biệt cốt lõi của AWQ so với GPTQ là nó bảo toàn một phần nhỏ các trọng số quan trọng nhất ở độ chính xác cao hơn (gọi là ``salient weights'') -- những trọng số này được xác định dựa trên mức độ kích hoạt (activation magnitude) tương ứng, do đó có tên ``Activation-aware''.
+
+AWQ nhận thấy rằng không phải tất cả các trọng số đều có tầm quan trọng như nhau đối với hiệu năng mô hình. Chỉ khoảng 0,1\% các trọng số ``quan trọng'' là đóng góp lớn vào chất lượng đầu ra. AWQ tìm cách bảo toàn các trọng số này thông qua kỹ thuật re-scaling (nhân với hệ số tỷ lệ theo kênh -- per-channel scaling) thay vì giữ chúng ở FP16, giúp toàn bộ mô hình vẫn có thể được lưu trữ ở INT4 nhưng với chất lượng cao hơn.
+
+\textbf{Ưu điểm của AWQ:} Chất lượng thường cao hơn GPTQ ở cùng mức bit; hỗ trợ nhiều backend (CUDA, ROCm, Triton); quá trình lượng tử hóa nhanh và không yêu cầu nhiều GPU memory.
+
+\subsection{GGUF -- GPT-Generated Unified Format}
+
+GGUF là định dạng file và phương pháp lượng tử hóa được phát triển bởi dự án \texttt{llama.cpp} (Gerganov, 2023), kế thừa từ định dạng GGML cũ. Điểm đặc biệt của GGUF là được thiết kế để chạy hiệu quả trên \textbf{CPU}, sử dụng \texttt{llama.cpp} -- thư viện C++ tối ưu hóa cao. Điều này làm cho GGUF trở thành lựa chọn lý tưởng cho những người dùng không có GPU mạnh, bao gồm cả người dùng macOS với chip Apple Silicon (M1/M2/M3).
+
+GGUF hỗ trợ rất nhiều mức lượng tử hóa khác nhau, từ Q2\_K (2 bit, nén tối đa) đến Q8\_0 (8 bit, chất lượng gần FP16), với nhiều mức trung gian như Q4\_K\_M (4 bit, balanced) và Q5\_K\_M (5 bit, chất lượng cao hơn). Ký tự ``K'' trong tên biểu thị việc sử dụng k-quants -- một kỹ thuật lượng tử hóa nâng cao giúp cải thiện chất lượng.
+
+\section{Thực nghiệm So sánh}
+
+\subsection{Thiết lập Thực nghiệm}
+
+\textbf{Mô hình cơ sở:} Llama-3.1-8B-Instruct, Mistral-7B-Instruct-v0.3, ViLLM-7B-Instruct (mô hình tiếng Việt do nhóm phát triển, được tinh chỉnh từ Qwen2-7B trên 500k hội thoại tiếng Việt).
+
+\textbf{Phần cứng:} (A) NVIDIA RTX 4090 24GB VRAM, CPU Intel i9-14900K, RAM 64GB DDR5; (B) Apple MacBook Pro M3 Max 14-core, RAM hợp nhất 64GB.
+
+\textbf{Bộ benchmark:} ViEval-LLM -- bộ đánh giá LLM tiếng Việt do nhóm phát triển gồm 2.400 câu hỏi đa lĩnh vực; đánh giá thêm perplexity trên corpus Wikipedia tiếng Việt (10M từ).
+
+\subsection{Kết quả So sánh Chất lượng}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{llrrr}
+\toprule
+\textbf{Mô hình} & \textbf{Phương pháp} & \textbf{Bit} & \textbf{Perplexity} & \textbf{ViEval (\%)} \\
+\midrule
+Llama-3.1-8B & FP16 (chuẩn) & 16 & 8,21 & 71,3 \\
+Llama-3.1-8B & GPTQ & 4 & 8,74 & 69,8 \\
+Llama-3.1-8B & AWQ & 4 & 8,52 & 70,5 \\
+Llama-3.1-8B & GGUF Q4\_K\_M & 4 & 8,68 & 70,1 \\
+\midrule
+ViLLM-7B & FP16 (chuẩn) & 16 & 6,43 & 78,9 \\
+ViLLM-7B & GPTQ & 4 & 6,97 & 77,2 \\
+ViLLM-7B & AWQ & 4 & 6,71 & 77,8 \\
+ViLLM-7B & GGUF Q4\_K\_M & 4 & 6,88 & 77,4 \\
+ViLLM-7B & GGUF Q5\_K\_M & 5 & 6,58 & 78,3 \\
+\bottomrule
+\end{tabular}
+\caption{So sánh chất lượng các phương pháp lượng tử hóa}
+\end{table}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{llrrr}
+\toprule
+\textbf{Mô hình} & \textbf{Phương pháp} & \textbf{VRAM (GB)} & \textbf{RTX 4090 (tok/s)} & \textbf{M3 Max (tok/s)} \\
+\midrule
+ViLLM-7B & FP16 & 14,5 & 87 & 32 \\
+ViLLM-7B & GPTQ INT4 & 4,8 & 142 & N/A \\
+ViLLM-7B & AWQ INT4 & 4,8 & 138 & N/A \\
+ViLLM-7B & GGUF Q4\_K\_M & 4,8 & 95 (CPU) & 68 \\
+ViLLM-7B & GGUF Q5\_K\_M & 5,8 & 82 (CPU) & 58 \\
+\bottomrule
+\end{tabular}
+\caption{So sánh tốc độ suy luận và yêu cầu bộ nhớ}
+\end{table}
+
+\section{Phân tích và Khuyến nghị}
+
+Dựa trên kết quả thực nghiệm, chúng tôi đưa ra các khuyến nghị thực hành sau đây cho các nhà phát triển Việt Nam:
+
+\textbf{Nếu có GPU NVIDIA (RTX 3090 trở lên):} Sử dụng AWQ INT4 là lựa chọn tốt nhất, cân bằng giữa chất lượng cao nhất và tốc độ suy luận nhanh. GPTQ là lựa chọn thứ hai nếu cần hỗ trợ tốt hơn từ thư viện cụ thể.
+
+\textbf{Nếu chỉ có CPU hoặc Apple Silicon:} GGUF là lựa chọn duy nhất thực tế. Nên dùng Q5\_K\_M nếu RAM cho phép (yêu cầu khoảng 5 -- 6 GB cho mô hình 7B) để có chất lượng gần với FP16 hơn.
+
+\textbf{Cho ứng dụng tiếng Việt:} Khoảng cách chất lượng giữa lượng tử hóa và FP16 đối với tiếng Việt tương tự tiếng Anh (mất khoảng 1 -- 2\% điểm ViEval). Điều này gợi ý rằng lượng tử hóa 4-bit là hoàn toàn chấp nhận được cho hầu hết ứng dụng thực tế.
+
+\section{Kết luận}
+
+Bài báo đã thực hiện đánh giá toàn diện và so sánh công bằng ba phương pháp lượng tử hóa LLM phổ biến nhất: GPTQ, AWQ và GGUF. AWQ thể hiện hiệu năng tổng thể tốt nhất trên GPU, trong khi GGUF là lựa chọn linh hoạt nhất cho CPU và Apple Silicon. Mất mát chất lượng ở mức 4-bit là chấp nhận được (nhỏ hơn 2\%) trong khi tiết kiệm bộ nhớ lên đến 3x. Chúng tôi khuyến nghị các nhà phát triển ứng dụng AI tiếng Việt trên phần cứng phổ thông hãy áp dụng lượng tử hóa như một bước chuẩn trong quy trình triển khai.
+
+\end{document}

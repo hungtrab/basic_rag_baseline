@@ -1,0 +1,82 @@
+[
+  {
+    "question": "Hai Bà Trưng là ai và cuộc khởi nghĩa của họ diễn ra vào năm nào?",
+    "ground_truth": "Hai Bà Trưng là Trưng Trắc và Trưng Nhị, hai chị em người Mê Linh đã lãnh đạo cuộc khởi nghĩa chống lại ách đô hộ của nhà Hán vào năm 40 SCN. Họ đánh đuổi thái thú Tô Định và giành lại độc lập cho đất nước trong khoảng 3 năm trước khi bị tướng Mã Viện dẹp tan vào năm 43 SCN."
+  },
+  {
+    "question": "Chiến thắng Bạch Đằng năm 938 do ai lãnh đạo và có ý nghĩa gì?",
+    "ground_truth": "Chiến thắng Bạch Đằng năm 938 do Ngô Quyền lãnh đạo, đánh tan quân Nam Hán bằng cách cắm cọc nhọn dưới lòng sông Bạch Đằng để phá thuyền giặc khi thủy triều xuống. Chiến thắng này chấm dứt hơn 1.000 năm Bắc thuộc và mở ra kỷ nguyên độc lập lâu dài cho Việt Nam."
+  },
+  {
+    "question": "Lý Thường Kiệt và bài thơ Nam quốc sơn hà có liên quan gì đến cuộc kháng chiến chống Tống?",
+    "ground_truth": "Lý Thường Kiệt là danh tướng nhà Lý đã chỉ huy cuộc kháng chiến chống quân Tống xâm lược. Bài thơ Nam quốc sơn hà được cho là do ông sáng tác hoặc cho đọc tại phòng tuyến sông Như Nguyệt năm 1077, khẳng định chủ quyền lãnh thổ của Đại Việt và được xem là bản tuyên ngôn độc lập đầu tiên của dân tộc."
+  },
+  {
+    "question": "Nhà Trần đã đánh bại quân Nguyên Mông bao nhiêu lần và Trần Hưng Đạo có vai trò gì?",
+    "ground_truth": "Nhà Trần đánh bại quân Nguyên Mông ba lần vào các năm 1258, 1285 và 1288. Trần Hưng Đạo (Trần Quốc Tuấn) là tổng chỉ huy quân đội, tác giả Hịch tướng sĩ — bài hịch kêu gọi tinh thần chiến đấu. Trận Bạch Đằng năm 1288 với kế cắm cọc là chiến thắng quyết định kết thúc chiến tranh."
+  },
+  {
+    "question": "Đỉnh Fansipan có độ cao bao nhiêu và thuộc dãy núi nào?",
+    "ground_truth": "Đỉnh Fansipan có độ cao 3.147 mét so với mực nước biển, là đỉnh núi cao nhất Việt Nam và toàn bán đảo Đông Dương, thuộc dãy Hoàng Liên Sơn ở tỉnh Lào Cai. Đây được mệnh danh là 'Nóc nhà Đông Dương'."
+  },
+  {
+    "question": "Công ty TechViet đạt doanh thu bao nhiêu trong Quý 3 năm 2025 và có bao nhiêu nhân viên?",
+    "ground_truth": "Theo báo cáo nội bộ Quý 3/2025, Công ty Cổ phần TechViet đạt doanh thu 245 tỷ VNĐ với tổng số 1.200 nhân viên trên toàn hệ thống."
+  },
+  {
+    "question": "Mô hình ViSpeech-MT trong nghiên cứu nhận dạng tiếng Việt đạt chỉ số F1 bao nhiêu?",
+    "ground_truth": "Theo bài báo khoa học về ứng dụng học sâu trong nhận dạng tiếng Việt, mô hình ViSpeech-MT đạt chỉ số F1 là 0.923 trên tập dữ liệu kiểm thử chuẩn, vượt trội so với các mô hình baseline trước đó."
+  },
+  {
+    "question": "Hệ thống RAG tiếng Việt ViRAG sử dụng mô hình embedding nào và đạt kết quả đánh giá như thế nào?",
+    "ground_truth": "Theo bài báo khoa học về hệ thống RAG đa ngôn ngữ ViRAG, hệ thống sử dụng mô hình embedding chuyên biệt cho tiếng Việt kết hợp với Qdrant làm vector database, đạt điểm Faithfulness và Answer Relevancy vượt ngưỡng 0.7 trên bộ dữ liệu đánh giá tiếng Việt."
+  },
+  {
+    "question": "Các phương pháp lượng tử hóa mô hình ngôn ngữ lớn phổ biến hiện nay là gì?",
+    "ground_truth": "Các phương pháp lượng tử hóa LLM phổ biến bao gồm GPTQ (post-training quantization 4-bit với calibration data), AWQ (Activation-aware Weight Quantization, bảo toàn các trọng số quan trọng theo activation) và GGUF (định dạng dùng với llama.cpp, hỗ trợ chạy trên CPU). Mỗi phương pháp có đánh đổi khác nhau giữa tốc độ, độ chính xác và yêu cầu phần cứng."
+  },
+  {
+    "question": "Chiến dịch Tết Mậu Thân 1968 diễn ra như thế nào và tác động của nó đến chiến tranh Việt Nam?",
+    "ground_truth": "Chiến dịch Tết Mậu Thân 1968 là cuộc tổng tấn công đồng loạt vào dịp Tết Nguyên Đán do lực lượng Mặt trận Giải phóng miền Nam và quân đội Bắc Việt thực hiện nhắm vào hơn 100 thành phố và căn cứ quân sự miền Nam. Mặc dù thất bại về mặt quân sự nhưng chiến dịch tạo ra cú sốc tâm lý lớn tại Mỹ, làm lung lay niềm tin vào khả năng chiến thắng và thúc đẩy phong trào phản chiến, dẫn đến việc Mỹ dần rút lui khỏi chiến tranh."
+  },
+  {
+    "question": "Who was Julius Caesar and what was his role in the fall of the Roman Republic?",
+    "ground_truth": "Julius Caesar was a Roman general and statesman who played a critical role in the transformation of the Roman Republic into the Roman Empire. After conquering Gaul and crossing the Rubicon river in 49 BC, he became dictator perpetuo. His assassination on the Ides of March (March 15) 44 BC by senators including Brutus and Cassius triggered a series of civil wars that ultimately led to the rise of Augustus and the end of the Republic."
+  },
+  {
+    "question": "What were the main causes of World War II?",
+    "ground_truth": "The main causes of World War II include the harsh terms of the Treaty of Versailles (1919) that humiliated Germany, the global Great Depression causing economic instability, the rise of fascism and Nazism in Germany and Italy, Adolf Hitler's expansionist ideology and aggressive territorial annexations (Austria, Czechoslovakia), and the failure of appeasement policies by Britain and France. The immediate trigger was Germany's invasion of Poland on September 1, 1939."
+  },
+  {
+    "question": "What quantization method does AWQ use and why is it considered more accurate than GPTQ?",
+    "ground_truth": "AWQ (Activation-aware Weight Quantization) identifies and preserves the small fraction of weights that are most important to model performance by analyzing activation magnitudes, rather than quantizing all weights uniformly. This targeted approach results in less accuracy degradation compared to GPTQ, which applies uniform post-training quantization. AWQ achieves comparable compression ratios (typically 4-bit) while maintaining higher task performance, especially on reasoning benchmarks."
+  },
+  {
+    "question": "What is the Mongol Empire's significance in Asian history and who founded it?",
+    "ground_truth": "The Mongol Empire was founded by Genghis Khan in 1206 and became the largest contiguous land empire in history, stretching from the Pacific Ocean to Eastern Europe at its peak. Its significance in Asian history includes unifying the Silk Road trade routes under Pax Mongolica, facilitating cultural and technological exchange between East and West, and causing massive demographic shifts through both destruction and integration of conquered peoples. The empire eventually fragmented into successor khanates."
+  },
+  {
+    "question": "What was the key innovation of the Transformer architecture for NLP?",
+    "ground_truth": "The key innovation of the Transformer architecture was the self-attention mechanism, which allows the model to weigh the relevance of all tokens in a sequence when encoding each token, regardless of their distance. This replaced recurrent neural networks (RNNs/LSTMs) that processed sequences sequentially. The multi-head attention mechanism enables the model to attend to information from different representation subspaces simultaneously, enabling parallelization during training and better capture of long-range dependencies."
+  },
+  {
+    "question": "How does HNSW indexing improve vector search performance in RAG systems?",
+    "ground_truth": "HNSW (Hierarchical Navigable Small World) indexing improves vector search by organizing vectors in a multi-layer graph where higher layers contain fewer nodes for coarse navigation and lower layers contain all nodes for precise search. This enables approximate nearest neighbor (ANN) search with sub-linear time complexity, avoiding brute-force comparison against all vectors. For RAG systems, this means millisecond-level retrieval even with millions of vectors, with configurable trade-offs between search accuracy and speed via ef and M parameters."
+  },
+  {
+    "question": "What were the main economic and social impacts of the Industrial Revolution?",
+    "ground_truth": "The Industrial Revolution (c. 1760–1840) transformed economies from agrarian to manufacturing-based, leading to massive urbanization as workers moved from rural areas to factory cities. Key impacts include the rise of a new industrial middle class and urban working class, child labor exploitation in factories and mines, emergence of trade unions and labor movements, dramatic increases in productivity and GDP, environmental pollution from coal-powered factories, and new transportation networks (railways, canals) that reshaped commerce and communication."
+  },
+  {
+    "question": "What security vulnerabilities were identified in TechCorp's 2025 security audit?",
+    "ground_truth": "According to TechCorp's 2025 Annual Security Audit Report, the audit identified several critical vulnerabilities including outdated SSL/TLS configurations, insufficient multi-factor authentication coverage across internal systems, unpatched software in legacy infrastructure, and gaps in privileged access management. The report recommended immediate remediation priorities and established a 90-day patching schedule for critical findings."
+  },
+  {
+    "question": "What is Operation Horizon's primary strategic objective?",
+    "ground_truth": "According to the Operation Horizon Strategic Intelligence Brief, the operation's primary objective is competitive market intelligence gathering focused on identifying emerging technology trends and potential partnership opportunities in the Asia-Pacific region, with specific emphasis on evaluating threat vectors from competing organizations and establishing early warning indicators for market disruption."
+  },
+  {
+    "question": "What is the Sahara Desert's size and what are its main ecosystem types?",
+    "ground_truth": "The Sahara Desert is the world's largest hot desert, covering approximately 9.2 million square kilometers across North Africa, spanning from the Atlantic Ocean to the Red Sea. Its main ecosystem types include ergs (vast sand seas with dunes), hamadas (rocky plateaus), regs (gravel plains), oases with date palm vegetation, and wadis (dry riverbeds that flood seasonally). Despite its aridity, the Sahara supports specialized flora and fauna adapted to extreme heat and water scarcity."
+  }
+]

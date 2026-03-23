@@ -1,0 +1,149 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{parskip}
+\usepackage{hyperref}
+\usepackage{booktabs}
+
+\title{\textbf{[INTERNAL --- RESTRICTED]} \\ DataSys Corp --- Product Roadmap H1 2026}
+\author{Product Management Office \\ DataSys Corp, San Francisco CA}
+\date{December 2025 \\ \textit{Review Cycle: Monthly}}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\textbf{INTERNAL --- RESTRICTED DISTRIBUTION} \\
+Document ID: DSC-PM-ROADMAP-H1-2026-v2.3 \\
+Owner: VP Product Management \\
+Distribution: Product, Engineering, Sales (VP+), Executive Team \\
+\textit{Do not share with customers, partners, or external parties without prior approval from Legal.}
+\end{center}
+
+\tableofcontents
+\newpage
+
+\section{Overview and Strategic Priorities}
+
+DataSys Corp is a B2B SaaS company providing enterprise data infrastructure and analytics tools. Our flagship products are DataSys Warehouse (cloud data warehouse), DataSys Streams (real-time event streaming platform), and DataSys Insights (self-service analytics and BI). As of Q4 2025, DataSys serves 2,847 active enterprise clients across 34 countries, with ARR of USD 312 million (year-end 2025 target: USD 340 million; current run rate tracking toward USD 318 million).
+
+The H1 2026 roadmap is shaped by three strategic priorities approved by the Board in October 2025:
+
+\begin{enumerate}
+    \item \textbf{Priority 1 --- AI-Native Data Platform:} Deeply integrate AI capabilities (LLM-based natural language data querying, AI-assisted pipeline building, anomaly detection) into all three flagship products. This is the single highest strategic priority for 2026.
+    \item \textbf{Priority 2 --- Enterprise Security and Compliance:} Address the top customer concern (per the Q3 2025 NPS survey: 41\% of detractors cite security/compliance concerns) by achieving SOC 2 Type II recertification, launching a HIPAA-compliant data processing option, and implementing enhanced data lineage and audit logging.
+    \item \textbf{Priority 3 --- Performance and Scale:} Improve query performance and reduce infrastructure costs to maintain competitiveness against Snowflake, Databricks, and BigQuery. Target: 2x query performance improvement for large joins; 15\% reduction in per-customer infrastructure cost.
+\end{enumerate}
+
+\section{Product Roadmap by Product Line}
+
+\subsection{DataSys Warehouse}
+
+\subsubsection{Q1 2026 Deliverables}
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{p{4cm}p{6cm}p{2.5cm}p{1.5cm}}
+\toprule
+\textbf{Feature} & \textbf{Description} & \textbf{Target Date} & \textbf{Status} \\
+\midrule
+DataSys AI Query & Natural language to SQL using GPT-4o integration; supports all major warehouse schemas & Feb 28, 2026 & In dev \\
+Zero-copy external tables & Read from S3, GCS, Azure Blob without data ingestion & Jan 31, 2026 & Code complete \\
+Columnar compression v3 & New compression algorithm reducing storage costs by estimated 22\% & Mar 15, 2026 & Design \\
+HIPAA-compliant regions & New deployment option for US-East-2, US-West-2 meeting HIPAA BAA requirements & Mar 31, 2026 & In dev \\
+Cross-region replication & Active-active replication for disaster recovery; 99.999\% SLA tier & Jun 30, 2026 & Design \\
+\bottomrule
+\end{tabular}
+\caption{DataSys Warehouse Q1 2026 Roadmap}
+\end{table}
+
+\paragraph{DataSys AI Query (Strategic Feature):} This is the marquee AI-native feature for 2026. Internal prototypes using GPT-4o achieve a Text-to-SQL accuracy of 78.3\% on our benchmark of 2,400 customer query patterns (benchmark methodology: query generates correct results vs. human-written equivalent). We target 85\% accuracy at GA. Key engineering challenges: handling complex multi-table joins in natural language, schema disambiguation, and preventing SQL injection in generated queries. GA target: February 28, 2026 (to coincide with DataSys Summit, our annual customer conference).
+
+\subsubsection{Q2 2026 Deliverables}
+
+\begin{itemize}
+    \item \textbf{Materialized View Auto-Refresh (Q2):} Intelligent scheduling of materialized view refreshes based on query patterns. Estimated query performance improvement for BI workloads: 40--60\%.
+    \item \textbf{Cost Explorer Dashboard (Q2):} Self-service cost management tool for enterprise admins; credit consumption by workspace, user, and query type. Top-requested feature in Q3 2025 customer survey (37\% of respondents). GA target: May 15, 2026.
+    \item \textbf{Iceberg Native Tables (Q2):} Native support for Apache Iceberg table format for interoperability with Spark, Flink, and Trino workloads. Required for large enterprise accounts currently using Databricks alongside DataSys.
+\end{itemize}
+
+\subsection{DataSys Streams}
+
+\subsubsection{Q1 2026 Deliverables}
+
+\begin{itemize}
+    \item \textbf{AI Pipeline Builder (Jan 2026):} Drag-and-drop pipeline construction with LLM-suggested transformations. Reduces time-to-first-pipeline for new customers from current average 4.2 days to target 6 hours. Critical for reducing churn in the 0--90 day customer cohort (current 30-day activation rate: 67\%; target: 82\%).
+    \item \textbf{Kafka Protocol Compatibility (Feb 2026):} Allow customers to use Kafka-native clients with DataSys Streams, eliminating the need for migration tooling. Competitive necessity: 3 enterprise deals lost in Q3 2025 to Confluent Cloud specifically due to Kafka compatibility gap.
+    \item \textbf{Schema Evolution (Mar 2026):} Automatic detection and handling of upstream schema changes. Currently a top-3 support ticket category; resolution will reduce support ticket volume by estimated 18\%.
+\end{itemize}
+
+\subsubsection{Q2 2026 Deliverables}
+
+\begin{itemize}
+    \item \textbf{Serverless Streams GA (Apr 2026):} Remove requirement for pre-provisioned capacity; pay-per-message pricing. Currently in public preview with 43 beta customers. Average beta customer cost reduction vs. provisioned: 34\%.
+    \item \textbf{Streams to Warehouse Direct Connector (May 2026):} Zero-ETL path from DataSys Streams to DataSys Warehouse. Key cross-sell opportunity: estimated 15\% of Streams-only customers will add Warehouse subscription within 6 months of feature GA.
+\end{itemize}
+
+\subsection{DataSys Insights (BI)}
+
+\begin{itemize}
+    \item \textbf{Ask DataSys (AI) (Q1):} Natural language analytics interface layered over DataSys Insights; generates charts, pivot tables, and narrative summaries from plain-English questions. Integrates with the same LLM infrastructure as DataSys AI Query.
+    \item \textbf{Embedding SDK (Q1):} Allow customers to embed DataSys Insights dashboards in their own applications with custom branding. Target: OEM/reseller revenue stream; pipeline of 12 prospective OEM partners identified by Sales.
+    \item \textbf{Predictive Analytics Module (Q2):} Pre-built predictive models (demand forecasting, churn prediction, anomaly detection) that customers can apply to their data with minimal configuration. Third-party evaluation: DataSys lacks predictive analytics parity with Tableau/Power BI; this release closes the gap.
+\end{itemize}
+
+\section{Engineering Investments and Infrastructure}
+
+\subsection{Platform Performance Initiative}
+
+The Engineering team has committed to a 2x query performance improvement for large-scale join operations by Q2 2026. The approach combines: a new vectorized execution engine (replacing the current row-at-a-time executor for analytical queries), improved statistics collection for the query planner, and adaptive query execution (AQE) that adjusts join strategies at runtime based on actual data statistics. Internal benchmarking on the TPC-H benchmark shows 2.3x improvement at scale factor 1000 with the new execution engine.
+
+Infrastructure cost reduction target (15\% per customer YoY) will be addressed through: adoption of ARM-based compute instances (estimated 20\% cost saving vs. x86 for our workloads), improved auto-scaling algorithms, and storage tiering (automatic migration of cold data to lower-cost storage tiers).
+
+\subsection{Security and Compliance Investments}
+
+Budget allocated for H1 2026 security/compliance work: USD 4.2 million (headcount and tooling combined). Key deliverables: SOC 2 Type II recertification (audit scheduled March 2026), HIPAA BAA program, enhanced audit logging (all data access events logged with 7-year retention), and a formal Vulnerability Disclosure Program launch.
+
+\section{Resource and Budget Summary}
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{lrr}
+\toprule
+\textbf{Team} & \textbf{Current HC} & \textbf{H1 2026 Target HC} \\
+\midrule
+DataSys Warehouse Engineering & 87 & 94 \\
+DataSys Streams Engineering & 54 & 61 \\
+DataSys Insights Engineering & 43 & 46 \\
+Platform/Infrastructure & 38 & 42 \\
+Product Management & 18 & 21 \\
+Security \& Compliance & 12 & 16 \\
+Design & 9 & 11 \\
+\midrule
+\textbf{Total} & \textbf{261} & \textbf{291} \\
+\bottomrule
+\end{tabular}
+\caption{Engineering Headcount Plan, H1 2026. 30 net new hires planned; hiring in progress for all teams.}
+\end{table}
+
+Total R\&D budget (H1 2026): USD 47.3 million (annualized: USD 94.6 million, vs. USD 81.2 million in 2025 actuals).
+
+\section{Risks and Dependencies}
+
+\begin{enumerate}
+    \item \textbf{LLM API reliability:} Both DataSys AI Query and Ask DataSys depend on GPT-4o API availability. Single-vendor LLM dependency is a risk; we are evaluating Claude (Anthropic) and Gemini (Google) as fallback/alternative providers. Decision expected January 2026.
+    \item \textbf{Hiring velocity:} 30 new hires required by Q2 2026; current hiring rate is tracking toward 22 by that date. Shortfall in engineering would delay AI Query and Serverless Streams GA.
+    \item \textbf{Kafka compatibility legal review:} Legal has flagged potential IP concerns with Kafka protocol compatibility; review in progress, expected completion January 15, 2026.
+    \item \textbf{Competitive response:} Snowflake is expected to announce competitive AI Query features at their Summit in January 2026. We must GA DataSys AI Query before or contemporaneously with the Snowflake announcement to maintain narrative leadership.
+\end{enumerate}
+
+\section{Conclusion}
+
+The H1 2026 roadmap positions DataSys to accelerate its AI-native platform narrative, address the top customer concerns around security and compliance, and strengthen technical differentiation in performance and scale. Successful execution requires disciplined prioritization, accelerated hiring, and close coordination between Product, Engineering, and GTM teams. The VP of Product will provide monthly roadmap status updates to the Executive Team beginning January 2026.
+
+\vspace{1cm}
+\textit{Internal document. Redistribution outside DataSys Corp without explicit approval from the Legal department is prohibited.}
+
+\end{document}

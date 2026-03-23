@@ -1,0 +1,130 @@
+services:
+  # 1. Vector Database
+  qdrant:
+    image: qdrant/qdrant:v1.12.0
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    restart: always
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/6333 && echo -e 'GET /readyz HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q 'ready' <&3"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # 2. Embedding Server (Jina v3 via Infinity — CPU mode để nhường GPU cho vLLM)
+  jina-embedding:
+    container_name: jina-embedding
+    image: michaelf34/infinity:0.0.77
+    restart: always
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 2G
+    ports:
+      - "18081:18081"
+    volumes:
+      - ./hf_cache:/app/.cache
+    environment:
+      - CUDA_VISIBLE_DEVICES=""
+    command: v2 --model-id BAAI/bge-m3 --batch-size 16 --port 18081 --engine torch --device cpu
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:18081/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+
+  # 3. LLM — vLLM (Qwen2.5-1.5B-Instruct-AWQ từ Week 1)
+  vllm:
+    container_name: vllm-qwen
+    image: vllm/vllm-openai:v0.6.6.post1
+    runtime: nvidia
+    ports:
+      - "8001:8000"
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=0
+    volumes:
+      - ../../slm-hosting/models:/models
+    command: >
+      --model /models/Qwen2.5-1.5B-Instruct-AWQ
+      --host 0.0.0.0
+      --port 8000
+      --quantization awq
+      --dtype half
+      --gpu-memory-utilization 0.90
+      --max-model-len 2048
+      --max-num-seqs 8
+      --trust-remote-code
+      --disable-log-requests
+    restart: always
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+
+  # 4. Cache Redis (tùy chọn)
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    restart: always
+
+  # 5. RAG API (FastAPI)
+  rag-api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    ports:
+      - "8000:8000"
+    env_file:
+      - ../.env
+    depends_on:
+      qdrant:
+        condition: service_healthy
+      jina-embedding:
+        condition: service_healthy
+      vllm:
+        condition: service_healthy
+    restart: always
+    volumes:
+      - ../data:/app/data
+      - ../eval:/app/eval
+      - ../config:/app/config
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  # 6. Streamlit UI
+  ui:
+    image: python:3.11-slim
+    ports:
+      - "8501:8501"
+    volumes:
+      - ../ui:/app/ui
+    environment:
+      - RAG_API_URL=http://rag-api:8000
+    working_dir: /app/ui
+    command: >
+      bash -c "pip install streamlit requests -q && streamlit run app.py
+      --server.port 8501 --server.address 0.0.0.0
+      --server.headless true --browser.gatherUsageStats false"
+    depends_on:
+      - rag-api
+    restart: always
+
+volumes:
+  qdrant_data:

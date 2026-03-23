@@ -1,0 +1,13 @@
+ingestion:
+  chunk_size: 512
+  chunk_overlap: 50
+  embedding_dim: 1024
+  embedding_model: jinaai/jina-embeddings-v3
+
+retrieval:
+  top_k: 5
+  similarity_threshold: 0.3
+
+generation:
+  max_tokens: 512
+  temperature: 0.1

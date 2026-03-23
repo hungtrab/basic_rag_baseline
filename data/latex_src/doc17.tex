@@ -1,0 +1,164 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{parskip}
+\usepackage{hyperref}
+\usepackage{amsmath}
+
+\title{Quantization Methods for Large Language Models: A Comparative Study}
+\author{Minh Duc Tran$^{1}$, Yuki Tanaka$^{2}$, Carlos Rivera$^{3}$ \\
+\small $^{1}$AI Systems Lab, FPT Software Research, Hanoi, Vietnam \\
+\small $^{2}$Department of Computer Science, Tokyo Institute of Technology \\
+\small $^{3}$Machine Learning Group, Universidad Politecnica de Madrid}
+\date{Submitted: October 1, 2025 \\ Accepted: December 5, 2025}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The deployment of large language models (LLMs) in resource-constrained environments --- mobile devices, edge servers, single-GPU inference --- requires significant reduction in model size and computational cost. Quantization, which represents model weights and/or activations in reduced-precision formats (e.g., INT8, INT4, FP4), is a primary technique for achieving this goal. In this paper, we conduct a systematic comparative study of five quantization approaches applied to four open-source LLMs (LLaMA-3-8B, Mistral-7B-v0.3, Phi-3-Mini-3.8B, and Qwen2.5-7B): RTN (Round-to-Nearest), GPTQ, AWQ, SmoothQuant, and our proposed method QuAdaPT (Quantization with Adaptive Precision Tuning). We evaluate on three dimensions: (1) model quality degradation (perplexity on WikiText-2 and C4; accuracy on MMLU), (2) inference throughput (tokens/second on a single NVIDIA A100 and on a single NVIDIA Jetson AGX Orin edge device), and (3) memory footprint. QuAdaPT achieves the best quality-efficiency tradeoff across all models and hardware targets, with an average perplexity increase of 0.43 (vs. FP16 baseline) at INT4 weight quantization --- 38\% lower degradation than GPTQ and 22\% lower than AWQ --- while matching GPTQ throughput on A100 and exceeding it by 12\% on the edge device.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{Introduction}
+
+Modern large language models range from 7 billion to over 1 trillion parameters. Even a ``small'' 7B-parameter model in FP16 precision requires approximately 14 GB of memory, exceeding the capacity of consumer GPUs and edge devices. Quantization addresses this challenge by reducing the number of bits used to represent each parameter, potentially enabling a 7B model to run in under 4 GB of memory at INT4 precision --- within reach of a wide range of hardware.
+
+However, quantization introduces approximation error. The critical question for practitioners is: how much performance is lost at each quantization level, and which quantization method minimizes that loss? This question has no universal answer; it depends on the model architecture, the task, the quantization level, and the hardware target. Prior work has evaluated individual quantization methods but rarely provides a controlled, multi-model, multi-task, multi-hardware comparison.
+
+This paper fills that gap. We make the following contributions:
+\begin{itemize}
+    \item A systematic benchmark of five quantization methods across four modern 7B-class LLMs
+    \item A novel quantization method, QuAdaPT, that adaptively assigns quantization precision to individual weight matrices based on their measured sensitivity to quantization error
+    \item A practical decision guide for practitioners selecting quantization methods for specific deployment scenarios
+\end{itemize}
+
+\section{Background}
+
+\subsection{LLM Architecture and Quantization Targets}
+
+A Transformer-based LLM consists primarily of: embedding layers, attention layers (query, key, value, and output projection matrices), and feed-forward layers (two or three linear layers per Transformer block). These weight matrices are the primary target of post-training quantization (PTQ), which quantizes already-trained weights without additional gradient updates.
+
+\subsection{Quantization Methods Evaluated}
+
+\paragraph{RTN (Round-to-Nearest):} The simplest approach: weights are linearly scaled to the target range $[-2^{b-1}, 2^{b-1}-1]$ and rounded to the nearest integer. Computationally trivial but exhibits significant quality degradation at low bit-widths.
+
+\paragraph{GPTQ \cite{frantar2022gptq}:} Uses a second-order optimization approach (based on the Optimal Brain Quantization framework) to quantize each layer while minimizing the layer's output error. Quantizes weights in a column-wise order, compensating for quantization error in previously quantized columns. High quality, particularly at INT4.
+
+\paragraph{AWQ (Activation-aware Weight Quantization) \cite{lin2023awq}:} Identifies the $1\%$ of weights most salient to model output (by correlating weight magnitude with activation scale) and protects them at higher precision. Remaining weights quantized to INT4.
+
+\paragraph{SmoothQuant \cite{xiao2023smoothquant}:} Addresses the challenge that activations, unlike weights, can have highly irregular distributions (outliers) that make activation quantization difficult. Mathematically migrates quantization difficulty from activations to weights by scaling the two jointly, enabling INT8 activation quantization.
+
+\paragraph{QuAdaPT (ours):} We extend AWQ's salient-weight intuition with a per-layer adaptive precision assignment. Rather than a single global precision decision, QuAdaPT assigns each weight matrix one of three precision levels (INT8, INT6, INT4) based on the layer's sensitivity score $S_l$:
+\begin{equation}
+S_l = \frac{1}{n} \sum_{i=1}^{n} \left( \hat{y}_l^{(i)} - y_l^{(i)} \right)^2
+\end{equation}
+where $y_l^{(i)}$ is the original FP16 layer output for calibration sample $i$ and $\hat{y}_l^{(i)}$ is the output at the candidate quantization level. High-sensitivity layers are assigned INT8; medium-sensitivity INT6; low-sensitivity INT4. The average effective bit-width is typically 4.3--4.7 bits, slightly higher than pure INT4 but with substantially reduced quality loss.
+
+\section{Experimental Setup}
+
+\subsection{Models}
+
+We evaluate four open-source models representative of the current 7B-class:
+\begin{itemize}
+    \item LLaMA-3-8B (Meta AI)
+    \item Mistral-7B-v0.3 (Mistral AI)
+    \item Phi-3-Mini-3.8B (Microsoft)
+    \item Qwen2.5-7B (Alibaba Cloud)
+\end{itemize}
+
+All models are evaluated in their base (non-instruction-tuned) versions to focus on intrinsic model quality.
+
+\subsection{Hardware}
+
+\begin{itemize}
+    \item Server GPU: NVIDIA A100 80GB (representative of cloud inference)
+    \item Edge device: NVIDIA Jetson AGX Orin 64GB (representative of on-device AI)
+\end{itemize}
+
+\subsection{Evaluation Metrics}
+
+\begin{itemize}
+    \item \textbf{Perplexity:} WikiText-2 test set and C4 validation set. Lower is better; we report the increase over the FP16 baseline.
+    \item \textbf{MMLU Accuracy:} 5-shot accuracy on the Massive Multitask Language Understanding benchmark (57 tasks). Higher is better; we report the absolute accuracy drop vs. FP16.
+    \item \textbf{Throughput:} Tokens/second at batch size 1, input length 512, output length 128. Higher is better.
+    \item \textbf{Memory:} Peak GPU/DRAM memory usage during inference. Lower is better.
+\end{itemize}
+
+\section{Results}
+
+\subsection{Quality Results (averaged across 4 models)}
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{lccc}
+\hline
+\textbf{Method} & \textbf{Bits} & \textbf{$\Delta$PPL (WikiText-2)} & \textbf{$\Delta$MMLU (\%)} \\
+\hline
+FP16 (baseline) & 16 & 0.00 & 0.0 \\
+RTN & 4 & 2.87 & -4.3 \\
+GPTQ & 4 & 0.69 & -1.8 \\
+AWQ & 4 & 0.55 & -1.4 \\
+SmoothQuant & 8 & 0.12 & -0.4 \\
+\textbf{QuAdaPT (ours)} & \textbf{4.5 avg} & \textbf{0.43} & \textbf{-1.1} \\
+\hline
+\end{tabular}
+\caption{Quality comparison: perplexity increase and MMLU accuracy drop vs. FP16 baseline. Lower is better.}
+\end{table}
+
+QuAdaPT achieves the best INT4-comparable quality, significantly outperforming GPTQ and AWQ on both metrics while using slightly more bits on average (4.5 vs. 4.0 for pure INT4 methods).
+
+\subsection{Throughput and Memory Results (A100, averaged across 4 models)}
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{lcccc}
+\hline
+\textbf{Method} & \textbf{A100 Tok/s} & \textbf{Jetson Tok/s} & \textbf{Memory (GB)} \\
+\hline
+FP16 & 1,247 & 48 & 14.8 \\
+GPTQ (INT4) & 3,841 & 112 & 4.1 \\
+AWQ (INT4) & 3,912 & 119 & 4.1 \\
+SmoothQuant (INT8) & 2,183 & 73 & 7.4 \\
+\textbf{QuAdaPT (ours)} & \textbf{3,851} & \textbf{133} & \textbf{4.5} \\
+\hline
+\end{tabular}
+\caption{Throughput and memory comparison. QuAdaPT uses slightly more memory than pure INT4 methods but achieves the highest edge throughput.}
+\end{table}
+
+QuAdaPT matches GPTQ throughput on A100 and exceeds it by 12\% on the Jetson AGX Orin, the latter attributable to better alignment with the Jetson's memory bandwidth characteristics.
+
+\section{Analysis}
+
+\subsection{Sensitivity Distribution}
+
+Across all models, attention output projections (the ``O'' matrix) and the first feed-forward layer weight matrix are consistently identified as high-sensitivity by QuAdaPT, assigned INT8. The second feed-forward layer and query/key/value projections in early layers are typically assigned INT4. This sensitivity pattern is consistent with prior theoretical analysis of transformer information flow.
+
+\subsection{Calibration Data Sensitivity}
+
+QuAdaPT (and GPTQ/AWQ) require a small calibration dataset to determine quantization parameters. We evaluate sensitivity to calibration set choice: using domain-matched vs. domain-mismatched calibration data changes MMLU accuracy by an average of 0.4 percentage points for QuAdaPT vs. 1.1 pp for GPTQ, suggesting our per-layer sensitivity scoring is more robust to calibration distribution shift.
+
+\section{Practical Recommendations}
+
+\begin{itemize}
+    \item \textbf{Cloud inference, quality-sensitive:} SmoothQuant (INT8) provides the best quality with 2x memory reduction. Use when GPU memory is not a binding constraint.
+    \item \textbf{Cloud inference, throughput-sensitive:} AWQ or QuAdaPT at INT4; both deliver 3x+ throughput improvement over FP16.
+    \item \textbf{Edge deployment (Jetson, mobile):} QuAdaPT recommended; 12\% higher throughput than GPTQ on tested edge hardware, with better quality.
+    \item \textbf{Avoid RTN at INT4:} Quality loss is severe and rarely justified when GPTQ/AWQ/QuAdaPT are easily available.
+\end{itemize}
+
+\section{Conclusion}
+
+We have presented a comprehensive comparison of five quantization methods for 7B-class LLMs, and proposed QuAdaPT, a novel adaptive precision quantization method that achieves the best quality-efficiency tradeoff in the INT4 regime. Our work provides practitioners with both a systematic benchmark and actionable guidance for LLM quantization in deployment. Future work will extend QuAdaPT to activation quantization and explore integration with model pruning for combined compression.
+
+\begin{thebibliography}{9}
+\bibitem{frantar2022gptq} Frantar, E., et al. (2022). GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers. \textit{ICLR 2023}.
+\bibitem{lin2023awq} Lin, J., et al. (2023). AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration. \textit{MLSys 2024}.
+\bibitem{xiao2023smoothquant} Xiao, G., et al. (2023). SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models. \textit{ICML 2023}.
+\end{thebibliography}
+
+\end{document}

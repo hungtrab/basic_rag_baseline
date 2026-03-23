@@ -1,0 +1,96 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{parskip}
+\usepackage{booktabs}
+\begin{document}
+
+\title{Chính sách An ninh Thông tin 2025\\Tập đoàn VinGroup (Mô phỏng -- Giả lập)}
+\author{Ban An ninh Thông tin \& Phòng Pháp chế}
+\date{Ngày 1 tháng 1 năm 2025}
+\maketitle
+
+\begin{center}
+\textbf{[NỘI BỘ -- CHỈ ĐỌC NỘI BỘ]}\\
+\textit{Tài liệu nội bộ -- Chỉ lưu hành trong nội bộ Tập đoàn VinGroup (giả lập). Nghiêm cấm chia sẻ ra bên ngoài khi chưa được phép của Tổng Giám đốc hoặc Giám đốc An ninh Thông tin (CISO).}
+\end{center}
+
+\tableofcontents
+\newpage
+
+\section{Phạm vi Áp dụng và Mục đích}
+
+\subsection{Mục đích của Chính sách}
+
+Chính sách An ninh Thông tin này (sau đây gọi tắt là ``Chính sách'') được ban hành nhằm thiết lập một khung quản lý toàn diện về an toàn thông tin cho toàn bộ hệ thống công nghệ thông tin (CNTT) và tài sản dữ liệu của Tập đoàn VinGroup (giả lập). Chính sách này phù hợp với các tiêu chuẩn quốc tế ISO/IEC 27001:2022 và tuân thủ các quy định pháp luật của Việt Nam về an toàn thông tin, bao gồm Luật An toàn thông tin mạng số 86/2015/QH13, Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân, và các văn bản hướng dẫn của Bộ Thông tin và Truyền thông.
+
+Mục tiêu cụ thể của Chính sách bao gồm: (1) Bảo vệ tính bảo mật (Confidentiality) của thông tin -- đảm bảo thông tin chỉ được truy cập bởi những người được ủy quyền; (2) Đảm bảo tính toàn vẹn (Integrity) -- ngăn chặn việc sửa đổi trái phép thông tin; (3) Duy trì tính khả dụng (Availability) -- đảm bảo thông tin và hệ thống sẵn sàng phục vụ khi cần thiết.
+
+\subsection{Phạm vi Áp dụng}
+
+Chính sách này áp dụng cho toàn bộ nhân viên, cộng tác viên, nhà thầu, đối tác và bất kỳ cá nhân hoặc tổ chức nào có quyền truy cập vào hệ thống thông tin và tài sản dữ liệu của Tập đoàn VinGroup (giả lập), bao gồm tất cả các đơn vị thành viên: VinHomes, VinFast, Vinmec, VinSchool, VinBus, VinBigdata và các công ty liên kết khác.
+
+Phạm vi kỹ thuật bao gồm tất cả các hệ thống thông tin, phần cứng, phần mềm, cơ sở dữ liệu, mạng nội bộ, hệ thống đám mây (cloud), thiết bị di động và bất kỳ phương tiện lưu trữ dữ liệu nào được sử dụng trong hoạt động của Tập đoàn.
+
+\section{Phân loại Dữ liệu và Tài sản Thông tin}
+
+\subsection{Hệ thống Phân loại 4 Cấp độ}
+
+Tập đoàn VinGroup (giả lập) áp dụng hệ thống phân loại dữ liệu theo bốn cấp độ bảo mật, được xác định dựa trên mức độ nhạy cảm và tác động tiềm tàng nếu thông tin bị rò rỉ hoặc xâm phạm:
+
+\textbf{Cấp 1 -- Công khai (Public):} Thông tin được phép phổ biến rộng rãi ra công chúng, không gây hại nếu bị tiết lộ. Ví dụ: thông cáo báo chí, thông tin sản phẩm trên website, báo cáo thường niên đã được phê duyệt công bố.
+
+\textbf{Cấp 2 -- Nội bộ (Internal):} Thông tin dành cho nhân viên trong nội bộ Tập đoàn. Không gây hại nghiêm trọng nếu bị tiết lộ nhưng cần kiểm soát. Ví dụ: tài liệu quy trình nội bộ, thông báo nhân sự thông thường, báo cáo hoạt động định kỳ không nhạy cảm.
+
+\textbf{Cấp 3 -- Bảo mật (Confidential):} Thông tin có thể gây thiệt hại đáng kể cho Tập đoàn nếu bị tiết lộ. Chỉ được chia sẻ với những người có nhu cầu biết rõ ràng (need-to-know basis). Ví dụ: hợp đồng kinh doanh, thông tin tài chính chưa công bố, dữ liệu khách hàng, kế hoạch kinh doanh, thông tin nhân sự nhạy cảm, báo cáo lỗ hổng bảo mật.
+
+\textbf{Cấp 4 -- Tối mật (Top Secret):} Thông tin có thể gây thiệt hại nghiêm trọng và không thể khắc phục nếu bị tiết lộ. Chỉ CEO, các Phó Tổng Giám đốc và CISO được quyền truy cập mặc định. Ví dụ: chiến lược M\&A, bí mật thương mại cốt lõi, thông tin tình báo cạnh tranh, mã nguồn hệ thống quan trọng.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{llll}
+\toprule
+\textbf{Cấp độ} & \textbf{Nhãn} & \textbf{Màu nhận diện} & \textbf{Lưu trữ} \\
+\midrule
+Cấp 1 & PUBLIC & Xanh lá & Bất kỳ nơi nào \\
+Cấp 2 & INTERNAL & Xanh dương & Hệ thống nội bộ \\
+Cấp 3 & CONFIDENTIAL & Vàng & Hệ thống mã hóa \\
+Cấp 4 & TOP SECRET & Đỏ & Máy chủ cô lập, air-gap \\
+\bottomrule
+\end{tabular}
+\caption{Bảng phân loại cấp độ bảo mật dữ liệu}
+\end{table}
+
+\subsection{Yêu cầu Gán nhãn và Xử lý}
+
+Tất cả tài liệu và dữ liệu từ Cấp 2 trở lên phải được gán nhãn phân loại rõ ràng, cả ở dạng điện tử lẫn bản in. Đối với tài liệu điện tử, nhãn phải được thể hiện trong tiêu đề (header) và chân trang (footer). Nhân viên có trách nhiệm gán nhãn chính xác cho mọi tài liệu họ tạo ra.
+
+\section{Quy trình Xử lý Sự cố An ninh Thông tin}
+
+\subsection{Định nghĩa và Phân loại Sự cố}
+
+Sự cố an ninh thông tin (Security Incident) được định nghĩa là bất kỳ sự kiện thực tế hoặc nghi ngờ nào có thể ảnh hưởng tiêu cực đến tính bảo mật, toàn vẹn hoặc khả dụng của thông tin và hệ thống CNTT của Tập đoàn.
+
+Sự cố được phân loại theo 3 mức độ nghiêm trọng: \textbf{Mức P1 (Nghiêm trọng):} Ảnh hưởng diện rộng, cần xử lý ngay trong 1 giờ. Ví dụ: tấn công ransomware, rò rỉ dữ liệu quy mô lớn, hệ thống core bị tê liệt. \textbf{Mức P2 (Cao):} Ảnh hưởng đáng kể, cần xử lý trong 4 giờ. Ví dụ: tài khoản quản trị bị xâm phạm, phát hiện malware trên hệ thống quan trọng. \textbf{Mức P3 (Trung bình):} Ảnh hưởng hạn chế, cần xử lý trong 24 giờ.
+
+\subsection{Quy trình Phản ứng Sự cố (Incident Response)}
+
+Khi phát hiện hoặc nghi ngờ có sự cố an ninh thông tin, nhân viên phải báo cáo ngay lập tức đến Trung tâm Điều hành An ninh (SOC -- Security Operations Center) qua đường dây nóng 1800-VINGROUP-SOC hoặc email khẩn cấp security-incident@vingroup-fake.vn. Thời gian báo cáo không được quá 30 phút kể từ khi phát hiện.
+
+Quy trình xử lý sự cố tuân thủ vòng đời PICERL: Chuẩn bị (Preparation) -- Nhận diện (Identification) -- Khoanh vùng (Containment) -- Loại trừ (Eradication) -- Phục hồi (Recovery) -- Rút kinh nghiệm (Lessons Learned).
+
+\section{Hình thức Kỷ luật và Chế tài}
+
+Mọi hành vi vi phạm Chính sách An ninh Thông tin đều phải chịu hậu quả kỷ luật tương ứng với mức độ vi phạm và thiệt hại gây ra. Hội đồng Kỷ luật sẽ xem xét từng trường hợp cụ thể.
+
+\textbf{Vi phạm mức độ nhẹ} (ví dụ: không gán nhãn tài liệu, sử dụng mật khẩu yếu, chia sẻ thông tin Nội bộ không đúng kênh): Cảnh cáo bằng văn bản, bắt buộc hoàn thành khóa đào tạo an ninh thông tin bổ sung trong vòng 30 ngày.
+
+\textbf{Vi phạm mức độ trung bình} (ví dụ: chia sẻ thông tin Bảo mật ra ngoài không phép, sử dụng phần mềm không được phép chứa mã độc, truy cập trái phép vào dữ liệu không thuộc phạm vi công việc): Khiển trách, trừ thi đua, đình chỉ quyền truy cập hệ thống tạm thời, thông báo đến cấp quản lý trực tiếp.
+
+\textbf{Vi phạm mức độ nghiêm trọng} (ví dụ: rò rỉ thông tin Tối mật, cố tình phá hoại hệ thống, bán dữ liệu của Tập đoàn): Sa thải, truy cứu trách nhiệm dân sự để bồi thường thiệt hại, và có thể bị truy tố hình sự theo các quy định của Luật An toàn thông tin mạng và Bộ luật Hình sự Việt Nam.
+
+Chính sách này có hiệu lực kể từ ngày 01/01/2025. Mọi phiên bản trước đây đều hết hiệu lực. Chính sách sẽ được rà soát và cập nhật hàng năm hoặc khi có thay đổi đáng kể về môi trường pháp lý hay công nghệ.
+
+\end{document}

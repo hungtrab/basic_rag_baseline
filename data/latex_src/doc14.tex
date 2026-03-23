@@ -1,0 +1,118 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{parskip}
+\usepackage{hyperref}
+\usepackage{amsmath}
+
+\title{Efficient Vector Database Indexing for Retrieval-Augmented Generation Systems}
+\author{Wei Zhang$^{1}$, Anh Tuan Nguyen$^{2}$, Priya Sharma$^{1}$ \\
+\small $^{1}$Applied AI Research, ByteDance Research, Singapore \\
+\small $^{2}$Faculty of Information Technology, Hanoi University of Science and Technology}
+\date{Submitted: August 3, 2025 \\ Accepted: October 20, 2025}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Retrieval-Augmented Generation (RAG) systems depend critically on the efficiency and accuracy of their underlying vector database retrieval. As RAG deployments scale to millions of documents, the choice of indexing strategy profoundly affects both query latency and retrieval quality. This paper presents a systematic evaluation of five major vector indexing approaches --- Flat (exhaustive), IVF (Inverted File Index), HNSW (Hierarchical Navigable Small World), PQ (Product Quantization), and IVFPQ (combined) --- across three corpora of varying scale (10K, 1M, and 50M documents) and evaluates their suitability for RAG workloads using both standard retrieval benchmarks (Recall@K) and RAG-specific metrics (answer faithfulness, context relevance). We further propose two modifications: (1) a dynamic re-ranking layer using a lightweight cross-encoder that improves Recall@10 by 7.3\% with minimal latency overhead, and (2) a domain-adaptive index partitioning strategy that reduces index search time by 31\% on domain-heterogeneous corpora. All experiments use the OpenAI text-embedding-3-large model for document encoding. We release our benchmark datasets and evaluation code.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{Introduction}
+
+Retrieval-Augmented Generation (RAG) has emerged as a dominant paradigm for grounding large language model (LLM) outputs in up-to-date, verifiable factual information \cite{lewis2020rag}. The architecture consists of (1) a retrieval component that fetches relevant documents from a corpus in response to a query, and (2) a generation component (typically a large LLM) that uses the retrieved documents as context to produce an answer.
+
+The retrieval component typically operates via dense vector retrieval: both documents and queries are embedded into a shared dense vector space, and retrieval is performed by finding the $k$ nearest neighbors of the query embedding among the document embeddings. The vector database --- the system responsible for storing and indexing document embeddings and serving nearest-neighbor queries --- is thus a critical component of the RAG pipeline.
+
+Despite the centrality of vector retrieval to RAG performance, most published work on RAG treats the retrieval component as a black box, focusing instead on prompting strategies, re-ranking models, or generation quality. We argue that index choice is a first-class concern for RAG practitioners, particularly as deployments scale to millions of documents and serve thousands of queries per second.
+
+\section{Background and Related Work}
+
+\subsection{Vector Database Indexing Methods}
+
+Dense vector retrieval at scale is an approximate nearest neighbor (ANN) search problem. A large body of work has developed efficient ANN data structures and algorithms \cite{johnson2019billion}. The most commonly used approaches in practice are:
+
+\begin{itemize}
+    \item \textbf{Flat Index:} Stores all vectors uncompressed; exhaustive inner product search. Exact results, but $O(n)$ query time, infeasible for $n > 10^6$ with strict latency requirements.
+    \item \textbf{IVF (Inverted File Index):} Partitions the vector space into $k$ Voronoi cells; queries search only the $n_{\text{probe}}$ nearest cells. Sublinear query time; quality/speed tradeoff controlled by $n_{\text{probe}}$.
+    \item \textbf{HNSW (Hierarchical Navigable Small World):} A graph-based index with excellent recall/speed tradeoffs, particularly for high-dimensional spaces \cite{malkov2018hnsw}. Memory-intensive but favored for its high recall at moderate query latency.
+    \item \textbf{PQ (Product Quantization):} Compresses vectors by encoding them as sequences of codewords; greatly reduces memory footprint at the cost of some recall quality.
+    \item \textbf{IVFPQ:} Combines IVF partitioning with PQ compression; the standard choice for very large-scale deployments.
+\end{itemize}
+
+\subsection{RAG-Specific Retrieval Evaluation}
+
+Standard ANN benchmarks (e.g., ANN-Benchmarks \cite{aumller2020ann}) evaluate retrieval quality using Recall@K --- the fraction of true nearest neighbors that appear in the top-$K$ retrieved results. However, for RAG systems, what matters is not whether the nearest neighbors in embedding space are retrieved, but whether the retrieved documents contain information that allows the LLM to produce correct, faithful answers. These two objectives are correlated but not identical.
+
+We use the RAGAS framework \cite{es2023ragas} to evaluate RAG-specific metrics: context relevance, context recall (fraction of ground-truth answer supported by retrieved contexts), faithfulness (fraction of LLM response supported by retrieved contexts), and answer correctness.
+
+\section{Experimental Setup}
+
+\subsection{Corpora}
+
+We evaluate on three corpora:
+\begin{itemize}
+    \item \textbf{SmallCorpus (10K documents):} English Wikipedia articles on a single topic domain (technology). Used to establish baseline behaviors.
+    \item \textbf{MedCorpus (1M documents):} A heterogeneous mix of Wikipedia, arXiv preprints, and web documents across 12 domain categories.
+    \item \textbf{LargeCorpus (50M documents):} A proprietary web corpus (filtered Common Crawl). Used to test large-scale behavior.
+\end{itemize}
+
+All documents are chunked to 512 tokens, encoded with \texttt{text-embedding-3-large} (3,072-dimensional embeddings, truncated to 1,536 dimensions for index efficiency), and stored in a Faiss index \cite{johnson2019billion}.
+
+\subsection{Evaluation Queries}
+
+For each corpus, we construct 500 question-answer pairs. For SmallCorpus and MedCorpus, questions are drawn from existing QA datasets (NaturalQuestions, TriviaQA, MMLU). For LargeCorpus, we sample 500 queries from a production RAG system's query log (with user consent).
+
+\section{Results}
+
+\subsection{Index Comparison: Recall@10}
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{lcccccc}
+\hline
+\textbf{Index} & \multicolumn{2}{c}{\textbf{SmallCorpus}} & \multicolumn{2}{c}{\textbf{MedCorpus}} & \multicolumn{2}{c}{\textbf{LargeCorpus}} \\
+ & R@10 & QPS & R@10 & QPS & R@10 & QPS \\
+\hline
+Flat & 1.000 & 847 & 1.000 & 42 & N/A & N/A \\
+IVF & 0.961 & 4,210 & 0.934 & 1,847 & 0.887 & 623 \\
+HNSW & 0.978 & 3,890 & 0.962 & 2,103 & 0.941 & 891 \\
+IVFPQ & 0.923 & 6,741 & 0.901 & 4,312 & 0.864 & 2,847 \\
+HNSW + Rerank & \textbf{0.991} & 3,421 & \textbf{0.983} & 1,876 & \textbf{0.972} & 784 \\
+\hline
+\end{tabular}
+\caption{Recall@10 and Queries Per Second (QPS) by index type and corpus size. HNSW + Rerank includes our proposed dynamic re-ranking layer.}
+\end{table}
+
+\subsection{RAG Quality Metrics}
+
+HNSW achieves substantially higher RAG quality metrics compared to IVF and IVFPQ at all corpus scales, despite similar Recall@10 for IVF. Analysis reveals that HNSW's retrieved documents are more semantically diverse (lower mean pairwise cosine similarity among top-10 results), which benefits RAG by providing complementary context.
+
+Our proposed dynamic re-ranking layer improves Context Recall from 0.847 to 0.891 on MedCorpus (absolute +4.4 percentage points) and Answer Correctness from 0.763 to 0.812 (absolute +4.9 percentage points), at a latency overhead of 18ms per query --- acceptable for most production use cases.
+
+\subsection{Domain-Adaptive Index Partitioning}
+
+For the heterogeneous MedCorpus, our proposed domain-adaptive index partitioning strategy (which uses document topic classification to create domain-specific sub-indexes, routing queries to the relevant sub-index at query time) reduces mean query latency by 31.2\% compared to a single HNSW index, while maintaining Recall@10 of 0.971.
+
+\section{Discussion}
+
+For RAG deployments at moderate scale (up to 10M documents) where query latency $\leq$ 100ms is required, HNSW with dynamic re-ranking is the recommended configuration. For very large scale (50M+ documents) or memory-constrained deployments, IVFPQ with careful tuning of the number of IVF cells and PQ codebook size offers the best quality/resource tradeoff. Domain-adaptive partitioning offers a significant efficiency gain for heterogeneous corpora with identifiable topic structure.
+
+\section{Conclusion}
+
+Vector database index choice is a material factor in RAG system performance and should be treated as a first-class architectural decision. Our benchmark provides practitioners with a systematic basis for index selection. Our proposed dynamic re-ranking layer and domain-adaptive partitioning strategy offer practical improvements deployable within existing RAG architectures. Future work will investigate learned index structures and joint optimization of embedding model and index parameters.
+
+\begin{thebibliography}{9}
+\bibitem{lewis2020rag} Lewis, P., et al. (2020). Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. \textit{NeurIPS 2020}.
+\bibitem{malkov2018hnsw} Malkov, Y., \& Yashunin, D. (2018). Efficient and Robust Approximate Nearest Neighbor Search Using HNSW. \textit{IEEE TPAMI}, 42(4), 824--836.
+\bibitem{johnson2019billion} Johnson, J., Douze, M., \& Jegou, H. (2019). Billion-scale similarity search with GPUs. \textit{IEEE Big Data}, 7(3), 535--547.
+\bibitem{es2023ragas} Es, S., et al. (2023). RAGAS: Automated Evaluation of Retrieval Augmented Generation. \textit{arXiv:2309.15217}.
+\bibitem{aumller2020ann} Aumller, M., et al. (2020). ANN-Benchmarks: A Benchmarking Tool for Approximate Nearest Neighbor Algorithms. \textit{Information Systems}, 87.
+\end{thebibliography}
+
+\end{document}
